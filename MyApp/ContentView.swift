@@ -408,7 +408,8 @@ final class WorkoutStore: ObservableObject {
     func addWorkout(
         name: String,
         type: String,
-        duration: Int
+        duration: Int,
+        date: Date = Date()
     ) {
 
         guard let uid = Auth.auth().currentUser?.uid else {
@@ -420,7 +421,7 @@ final class WorkoutStore: ObservableObject {
             name: name,
             type: type,
             duration: duration,
-            date: Date()
+            date: date
         )
 
         // Show immediately in the app
@@ -449,35 +450,65 @@ final class WorkoutStore: ObservableObject {
             }
     }
 
-    // MARK: - Delete Workout
+    // MARK: - Update Workout
 
-    func deleteWorkouts(at offsets: IndexSet) {
+    func updateWorkout(_ workout: WorkoutEntry) {
 
-        guard let uid = Auth.auth().currentUser?.uid else {
+        guard let workoutsCollection = workoutsCollection else {
+            print("No logged-in user.")
             return
         }
 
-        for index in offsets {
-
-            let workout = workouts[index]
-
-            db.collection("users")
-                .document(uid)
-                .collection("workouts")
-                .document(workout.id.uuidString)
-                .delete { error in
-
-                    if let error = error {
-                        print(
-                            "Error deleting workout: \(error.localizedDescription)"
-                        )
-                    } else {
-                        print("Workout deleted from Firestore.")
-                    }
-                }
+        // Show immediately in the app
+        if let index = workouts.firstIndex(where: { $0.id == workout.id }) {
+            workouts[index] = workout
         }
 
-        workouts.remove(atOffsets: offsets)
+        let workoutData: [String: Any] = [
+            "name": workout.name,
+            "type": workout.type,
+            "duration": workout.duration,
+            "date": FirebaseFirestore.Timestamp(date: workout.date)
+        ]
+
+        workoutsCollection
+            .document(workout.id.uuidString)
+            .updateData(workoutData) { error in
+
+                if let error = error {
+                    print(
+                        "Error updating workout: \(error.localizedDescription)"
+                    )
+                } else {
+                    print("Workout updated in Firestore.")
+                }
+            }
+    }
+
+    // MARK: - Delete Workout
+
+    // Uses the ID because screens sort and filter the list differently
+    func deleteWorkout(id: UUID) {
+
+        guard let workoutsCollection = workoutsCollection else {
+            print("No logged-in user.")
+            return
+        }
+
+        workouts.removeAll { $0.id == id }
+
+        workoutsCollection
+            .document(id.uuidString)
+            .delete { error in
+
+                if let error = error {
+                    print(
+                        "Error deleting workout: \(error.localizedDescription)"
+                    )
+                } else {
+                    print("Workout deleted from Firestore.")
+                }
+            }
     }
 
     // MARK: - Load Workouts
@@ -517,12 +548,14 @@ final class WorkoutStore: ObservableObject {
                 let recentWorkouts = documents.compactMap {
                     Self.workout(from: $0)
                 }
+                let recentIDs = Set(recentWorkouts.map { $0.id })
                 let oldestRecentDate = recentWorkouts.last?.date
                 let isFullPage = documents.count == self.workoutLimit
 
                 DispatchQueue.main.async {
                     // Keep older days already opened in the calendar
                     let olderWorkouts = self.workouts.filter {
+                        !recentIDs.contains($0.id) &&
                         $0.date < oldestRecentDate ?? .distantPast
                     }
 
@@ -3940,6 +3973,7 @@ struct FitnessView: View {
     @ObservedObject var workoutStore: WorkoutStore
 
     @State private var showAddWorkout = false
+    @State private var selectedWorkout: WorkoutEntry?
 
     var body: some View {
 
@@ -3993,7 +4027,7 @@ struct FitnessView: View {
 
                             ForEach(todaysWorkouts) { workout in
 
-                                WorkoutRow(workout: workout)
+                                editableRow(workout)
                             }
                         }
                     }
@@ -4022,11 +4056,15 @@ struct FitnessView: View {
 
                         } else {
 
+                            Text("Tap a workout to edit or delete it.")
+                                .font(.caption)
+                                .foregroundStyle(Color.secondary)
+
                             ForEach(workoutStore.workouts.sorted {
                                 $0.date > $1.date
                             }) { workout in
 
-                                WorkoutRow(workout: workout)
+                                editableRow(workout)
                             }
 
                             if workoutStore.isLoadingMoreWorkouts {
@@ -4077,11 +4115,29 @@ struct FitnessView: View {
             .background(Color.trainBackground)
             .navigationTitle("Fitness")
             .sheet(isPresented: $showAddWorkout) {
-                AddWorkoutView(
+                WorkoutFormView(
                     workoutStore: workoutStore
                 )
             }
+            .sheet(item: $selectedWorkout) { workout in
+                WorkoutFormView(
+                    workoutStore: workoutStore,
+                    workoutToEdit: workout
+                )
+            }
         }
+    }
+
+    private func editableRow(_ workout: WorkoutEntry) -> some View {
+
+        Button {
+            selectedWorkout = workout
+        } label: {
+            WorkoutRow(workout: workout)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens this workout to edit or delete")
     }
 }
 
@@ -4152,19 +4208,24 @@ struct WorkoutRow: View {
         }
     }
 }
-// MARK: - ADD WORKOUT
+// MARK: - WORKOUT FORM
 
-struct AddWorkoutView: View {
+// Adds a new workout, or edits one when workoutToEdit is set.
+struct WorkoutFormView: View {
 
     @Environment(\.dismiss) private var dismiss
-    
+
     @ObservedObject var workoutStore: WorkoutStore
 
-    @State private var workoutName = ""
-    @State private var workoutType = "Strength"
-    @State private var duration = ""
+    private let workoutToEdit: WorkoutEntry?
 
-    let workoutTypes = [
+    @State private var workoutName: String
+    @State private var workoutType: String
+    @State private var duration: String
+    @State private var workoutDate: Date
+    @State private var showDeleteAlert = false
+
+    private static let defaultTypes = [
         "Strength",
         "Cardio",
         "Running",
@@ -4173,13 +4234,55 @@ struct AddWorkoutView: View {
         "Other"
     ]
 
+    init(
+        workoutStore: WorkoutStore,
+        workoutToEdit: WorkoutEntry? = nil
+    ) {
+        self.workoutStore = workoutStore
+        self.workoutToEdit = workoutToEdit
+
+        _workoutName = State(initialValue: workoutToEdit?.name ?? "")
+        _workoutType = State(initialValue: workoutToEdit?.type ?? "Strength")
+        _duration = State(
+            initialValue: workoutToEdit.map { String($0.duration) } ?? ""
+        )
+        _workoutDate = State(initialValue: workoutToEdit?.date ?? Date())
+    }
+
+    // Keeps types from sport plans, such as "Soccer", in the list
+    private var workoutTypes: [String] {
+        guard
+            let savedType = workoutToEdit?.type,
+            !Self.defaultTypes.contains(savedType)
+        else {
+            return Self.defaultTypes
+        }
+
+        return [savedType] + Self.defaultTypes
+    }
+
+    private var trimmedName: String {
+        workoutName.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var validDuration: Int? {
+        guard
+            let minutes = Int(duration),
+            (1...600).contains(minutes)
+        else {
+            return nil
+        }
+
+        return minutes
+    }
+
     var body: some View {
 
         NavigationStack {
 
             Form {
 
-                Section("Workout Information") {
+                Section {
 
                     TextField(
                         "Workout Name",
@@ -4200,36 +4303,43 @@ struct AddWorkoutView: View {
                         text: $duration
                     )
                     .keyboardType(.numberPad)
+
+                    DatePicker(
+                        "Date",
+                        selection: $workoutDate,
+                        in: ...Date(),
+                        displayedComponents: [.date, .hourAndMinute]
+                    )
+                } header: {
+                    Text("Workout Information")
+                } footer: {
+                    Text("Enter a name and a duration from 1 to 600 minutes.")
                 }
 
                 Section {
 
-                    Button("Save Workout") {
-
-                        guard let durationValue = Int(duration) else {
-                            return
-                        }
-
-                        workoutStore.addWorkout(
-                            name: workoutName,
-                            type: workoutType,
-                            duration: durationValue
-                        )
-
-                        dismiss()
+                    Button(
+                        workoutToEdit == nil ? "Save Workout" : "Save Changes"
+                    ) {
+                        save()
                     }
                     .fontWeight(.bold)
-                    .disabled(
-                        workoutName
-                            .trimmingCharacters(
-                                in: .whitespaces
-                            )
-                            .isEmpty
-                        || Int(duration) == nil
-                    )
+                    .disabled(trimmedName.isEmpty || validDuration == nil)
+                }
+
+                if workoutToEdit != nil {
+
+                    Section {
+
+                        Button("Delete Workout", role: .destructive) {
+                            showDeleteAlert = true
+                        }
+                    }
                 }
             }
-            .navigationTitle("Log Workout")
+            .navigationTitle(
+                workoutToEdit == nil ? "Log Workout" : "Edit Workout"
+            )
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
 
@@ -4241,7 +4351,58 @@ struct AddWorkoutView: View {
                     }
                 }
             }
+            .alert("Delete Workout?", isPresented: $showDeleteAlert) {
+
+                Button("Delete", role: .destructive) {
+                    deleteWorkout()
+                }
+
+                Button("Cancel", role: .cancel) { }
+
+            } message: {
+                Text("This can't be undone.")
+            }
         }
+    }
+
+    private func save() {
+
+        guard !trimmedName.isEmpty, let minutes = validDuration else {
+            return
+        }
+
+        // Extra check so a future time is never saved
+        let date = min(workoutDate, Date())
+
+        if let workoutToEdit = workoutToEdit {
+            workoutStore.updateWorkout(
+                WorkoutEntry(
+                    id: workoutToEdit.id,
+                    name: trimmedName,
+                    type: workoutType,
+                    duration: minutes,
+                    date: date
+                )
+            )
+        } else {
+            workoutStore.addWorkout(
+                name: trimmedName,
+                type: workoutType,
+                duration: minutes,
+                date: date
+            )
+        }
+
+        dismiss()
+    }
+
+    private func deleteWorkout() {
+
+        if let workoutToEdit = workoutToEdit {
+            workoutStore.deleteWorkout(id: workoutToEdit.id)
+        }
+
+        dismiss()
     }
 }
 
