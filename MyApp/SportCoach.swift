@@ -4,7 +4,11 @@ import SwiftUI
 struct PlannedExercise: Identifiable {
     let id: String
     let prescription: String
-    init(_ id: String, _ prescription: String) { self.id = id; self.prescription = prescription }
+    // Only lifts change with the goal. Jumps, drills and timed exercises don't.
+    let isLift: Bool
+    init(_ id: String, _ prescription: String, isLift: Bool = false) {
+        self.id = id; self.prescription = prescription; self.isLift = isLift
+    }
 }
 struct PlannedSession: Identifiable {
     let id: String
@@ -125,25 +129,25 @@ enum SportCoach {
         switch sport {
         case "Soccer": return [
             PlannedSession("Soccer Speed & Agility", "Acceleration and direction changes", 40, [.init("Dynamic warm-up", "8 min"), .init("Short accelerations", "6 x 15 m, full recovery"), .init("Cone changes of direction", "4 x 4 reps"), .init("Cooldown walk", "5 min")]),
-            PlannedSession("Soccer Strength", "Lower-body strength and stability", 45, [.init("Goblet squat", "3 x 8"), .init("Reverse lunge", "3 x 8/leg"), .init("Calf raise", "3 x 12"), .init("Side plank", "3 x 25 sec/side")]),
+            PlannedSession("Soccer Strength", "Lower-body strength and stability", 45, [.init("Goblet squat", "3 x 8", isLift: true), .init("Reverse lunge", "3 x 8/leg", isLift: true), .init("Calf raise", "3 x 12", isLift: true), .init("Side plank", "3 x 25 sec/side")]),
             PlannedSession("Soccer Endurance", "Aerobic conditioning", 35, [.init("Easy warm-up", "8 min"), .init("Conversational run", "20 min"), .init("Walk and stretch", "7 min")])]
         case "Basketball": return [
             PlannedSession("Basketball Agility", "Lateral movement and quick feet", 40, [.init("Dynamic warm-up", "8 min"), .init("Defensive slides", "5 x 20 sec"), .init("Shuttle runs", "5 reps"), .init("Cooldown", "5 min")]),
-            PlannedSession("Basketball Power", "Landing mechanics and strength", 45, [.init("Step-ups", "3 x 8/leg"), .init("Squat jumps", "3 x 5, controlled landings"), .init("Dumbbell row", "3 x 10"), .init("Dead bug", "3 x 10")]),
+            PlannedSession("Basketball Power", "Landing mechanics and strength", 45, [.init("Step-ups", "3 x 8/leg", isLift: true), .init("Squat jumps", "3 x 5, controlled landings"), .init("Dumbbell row", "3 x 10", isLift: true), .init("Dead bug", "3 x 10")]),
             PlannedSession("Basketball Conditioning", "Repeated efforts", 35, [.init("Warm-up", "8 min"), .init("Court intervals", "8 x 20 sec with 60 sec easy"), .init("Cooldown", "5 min")])]
         case "Football": return [
             PlannedSession("Football Acceleration", "Short-distance speed", 40, [.init("Dynamic warm-up", "10 min"), .init("10 m starts", "6 reps, full recovery"), .init("20 m accelerations", "4 reps"), .init("Cooldown", "5 min")]),
-            PlannedSession("Football Strength", "Total-body strength", 50, [.init("Squat variation", "3 x 6-8"), .init("Push-ups", "3 x 8-12"), .init("Dumbbell row", "3 x 10"), .init("Farmer carry", "3 x 30 sec")]),
+            PlannedSession("Football Strength", "Total-body strength", 50, [.init("Squat variation", "3 x 6-8", isLift: true), .init("Push-ups", "3 x 8-12", isLift: true), .init("Dumbbell row", "3 x 10", isLift: true), .init("Farmer carry", "3 x 30 sec")]),
             PlannedSession("Football Mobility", "Recovery and movement quality", 30, [.init("Mobility circuit", "10 min"), .init("Easy cycling", "15 min"), .init("Stretching", "5 min")])]
         case "Running": return [
             PlannedSession("Running Easy Run", "Aerobic base", 35, [.init("Brisk walk", "5 min"), .init("Conversational run", "20-25 min"), .init("Walk cooldown", "5 min")]),
-            PlannedSession("Running Strength", "Supporting muscles and stability", 40, [.init("Split squat", "3 x 8/leg"), .init("Glute bridge", "3 x 12"), .init("Calf raise", "3 x 12"), .init("Plank", "3 x 30 sec")]),
+            PlannedSession("Running Strength", "Supporting muscles and stability", 40, [.init("Split squat", "3 x 8/leg", isLift: true), .init("Glute bridge", "3 x 12", isLift: true), .init("Calf raise", "3 x 12", isLift: true), .init("Plank", "3 x 30 sec")]),
             PlannedSession("Running Intervals", "Controlled pace changes", 35, [.init("Easy jog", "10 min"), .init("Moderate intervals", "5 x 1 min with 2 min easy"), .init("Cooldown jog", "5 min")])]
         case "Volleyball": return [
             PlannedSession("Volleyball Jump Skills", "Controlled takeoff and landing", 40, [.init("Dynamic warm-up", "8 min"), .init("Landing practice", "3 x 5"), .init("Low jump practice", "3 x 5"), .init("Lateral shuffle", "4 x 20 sec")]),
-            PlannedSession("Volleyball Strength", "Leg and shoulder stability", 45, [.init("Goblet squat", "3 x 8"), .init("Single-leg RDL", "3 x 8/leg"), .init("Band external rotation", "3 x 12"), .init("Side plank", "3 x 25 sec")]),
+            PlannedSession("Volleyball Strength", "Leg and shoulder stability", 45, [.init("Goblet squat", "3 x 8", isLift: true), .init("Single-leg RDL", "3 x 8/leg", isLift: true), .init("Band external rotation", "3 x 12"), .init("Side plank", "3 x 25 sec")]),
             PlannedSession("Volleyball Footwork", "Approach and court movement", 35, [.init("Warm-up", "8 min"), .init("Approach footwork", "5 x 4 reps"), .init("Side-to-side shuffle", "5 x 20 sec"), .init("Cooldown", "5 min")])]
-        default: return [PlannedSession("General Fitness", "Movement and consistency", 30, [.init("Brisk walk", "15 min"), .init("Bodyweight squat", "3 x 10"), .init("Push-ups", "3 x 8")])]
+        default: return [PlannedSession("General Fitness", "Movement and consistency", 30, [.init("Brisk walk", "15 min"), .init("Bodyweight squat", "3 x 10", isLift: true), .init("Push-ups", "3 x 8", isLift: true)])]
         }
     }
     static func weeklyPlan(_ sport: String, goal: String, days: Int) -> [PlannedSession] {
@@ -151,8 +155,87 @@ enum SportCoach {
         if sport == "Weight Training" {
             return weightTrainingPlan(goal: goal, days: dayCount)
         }
-        let base = templates(sport)
-        return (0..<dayCount).map { base[$0 % base.count] }
+
+        let sessions = orderedSessions(sport, goal: goal)
+        let startsWithLifts = sessions[0].exercises.contains { $0.isLift }
+
+        return (0..<dayCount).map { day in
+            // Avoids the same strength session on Sunday and Monday
+            if day == 6 && startsWithLifts && sessions.count > 1 {
+                return sessions[1]
+            }
+            return sessions[day % sessions.count]
+        }
+    }
+
+    // MARK: - Goals for other sports
+
+    // Puts the session that best fits the goal first, and keeps the others in order.
+    private static func orderedSessions(_ sport: String, goal: String) -> [PlannedSession] {
+        var sessions = templates(sport).map { adjustedSession($0, goal: goal) }
+
+        if let firstName = firstSessionName(sport, goal: goal),
+           let index = sessions.firstIndex(where: { $0.id == firstName }) {
+            let firstSession = sessions.remove(at: index)
+            sessions.insert(firstSession, at: 0)
+        }
+
+        return sessions
+    }
+
+    // Returns nil when the goal keeps the usual order.
+    private static func firstSessionName(_ sport: String, goal: String) -> String? {
+        switch (goal, sport) {
+        case ("Build Muscle", "Basketball"): return "Basketball Power"
+        case ("Build Muscle", "Soccer"), ("Build Muscle", "Football"),
+             ("Build Muscle", "Running"), ("Build Muscle", "Volleyball"):
+            return "\(sport) Strength"
+        case ("Lose Fat", "Soccer"): return "Soccer Endurance"
+        case ("Lose Fat", "Basketball"): return "Basketball Conditioning"
+        case ("Lose Fat", "Football"): return "Football Strength"
+        case ("Lose Fat", "Running"): return "Running Easy Run"
+        case ("Lose Fat", "Volleyball"): return "Volleyball Footwork"
+        default: return nil
+        }
+    }
+
+    // Changes the lifts and time to match the goal. Sessions without lifts stay the same.
+    private static func adjustedSession(_ session: PlannedSession, goal: String) -> PlannedSession {
+        guard session.exercises.contains(where: { $0.isLift }) else {
+            return session
+        }
+
+        let setsAndReps: String
+        let minutesChange: Int
+
+        switch goal {
+        case "Build Muscle":
+            (setsAndReps, minutesChange) = ("3 x 8-12", 0)
+        case "Lose Fat":
+            // 10 minutes longer for the easy cardio
+            (setsAndReps, minutesChange) = ("3 x 8-12", 10)
+        case "Maintain Weight":
+            // General Fitness is already short
+            (setsAndReps, minutesChange) = ("2 x 8-12", session.id == "General Fitness" ? -5 : -10)
+        default:
+            // Improve Performance, or no recognized goal
+            return session
+        }
+
+        var exercises = session.exercises.map { exercise -> PlannedExercise in
+            guard exercise.isLift else {
+                return exercise
+            }
+
+            let eachLeg = exercise.prescription.hasSuffix("/leg") ? "/leg" : ""
+            return PlannedExercise(exercise.id, setsAndReps + eachLeg, isLift: true)
+        }
+
+        if goal == "Lose Fat" {
+            exercises.append(PlannedExercise("Easy cardio", "10 min"))
+        }
+
+        return PlannedSession(session.id, session.focus, session.minutes + minutesChange, exercises)
     }
 
     // MARK: - Weight Training
@@ -230,8 +313,25 @@ enum SportCoach {
     }
 
     static func trainingNote(_ sport: String, goal: String) -> String? {
-        guard sport == "Weight Training", goal == "Improve Performance" else { return nil }
-        return "If you can't do 4-6 reps of a main lift with good form, use a lighter weight and do 8-10 reps."
+        if sport == "Weight Training" {
+            guard goal == "Improve Performance" else { return nil }
+            return "If you can't do 4-6 reps of a main lift with good form, use a lighter weight and do 8-10 reps."
+        }
+
+        let firstText = firstSessionName(sport, goal: goal).map { "\($0) comes first. " } ?? ""
+
+        switch goal {
+        case "Build Muscle":
+            return "Build Muscle: \(firstText)Lifts use 3 x 8-12."
+        case "Lose Fat":
+            return "Lose Fat: \(firstText)Lifts use 3 x 8-12, followed by 10 min of easy cardio."
+        case "Maintain Weight":
+            return "Maintain Weight: Lifts use 2 x 8-12, and sessions with lifts are shorter."
+        case "Improve Performance":
+            return "Improve Performance: This is the standard plan."
+        default:
+            return nil
+        }
     }
 
     static func fueling(_ sport: String) -> [String] {
