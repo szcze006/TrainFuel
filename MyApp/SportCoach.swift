@@ -43,10 +43,94 @@ enum SportCoach {
         default: return [PlannedSession("General Fitness", "Movement and consistency", 30, [.init("Brisk walk", "15 min"), .init("Bodyweight squat", "3 x 10"), .init("Push-ups", "3 x 8")])]
         }
     }
-    static func weeklyPlan(_ sport: String, days: Int) -> [PlannedSession] {
+    static func weeklyPlan(_ sport: String, goal: String, days: Int) -> [PlannedSession] {
+        let dayCount = max(1, min(days, 7))
+        if sport == "Weight Training" {
+            return weightTrainingPlan(goal: goal, days: dayCount)
+        }
         let base = templates(sport)
-        return (0..<max(1, min(days, 7))).map { base[$0 % base.count] }
+        return (0..<dayCount).map { base[$0 % base.count] }
     }
+
+    // MARK: - Weight Training
+
+    // The calendar places sessions on back-to-back days, so the order spaces out the main muscle groups.
+    private static func weightTrainingPlan(goal: String, days: Int) -> [PlannedSession] {
+        func lifting(_ name: String, _ focus: String, main: [String], extra: [String]) -> PlannedSession {
+            liftingSession(name, focus, main: main, extra: extra, goal: goal)
+        }
+
+        let fullBody = lifting("Full Body", "Total-body strength",
+                               main: ["Goblet squat", "Dumbbell bench press"],
+                               extra: ["Dumbbell row", "Romanian deadlift"])
+        let upper = lifting("Upper", "Chest, back and shoulders",
+                            main: ["Dumbbell bench press", "Seated cable row"],
+                            extra: ["Dumbbell shoulder press", "Lat pulldown"])
+        let push = lifting("Push", "Chest, shoulders and triceps",
+                           main: ["Dumbbell bench press", "Dumbbell shoulder press"],
+                           extra: ["Incline push-up", "Triceps pressdown"])
+        let pull = lifting("Pull", "Back and biceps",
+                           main: ["Lat pulldown", "Seated cable row"],
+                           extra: ["Face pull", "Biceps curl"])
+        let legs = lifting("Legs", "Quads, hamstrings, glutes and calves",
+                           main: ["Leg press", "Romanian deadlift"],
+                           extra: ["Leg curl", "Calf raise"])
+        let mobility = PlannedSession("Mobility", "Easy movement and recovery", 25, [
+            .init("Easy walk", "10 min"),
+            .init("Mobility exercises", "10 min"),
+            .init("Gentle stretching", "5 min")
+        ])
+
+        switch days {
+        case 1: return [fullBody]
+        case 2: return [upper, legs]
+        case 3: return [push, pull, legs]
+        case 4: return [upper, legs, upper, legs]
+        case 5: return [push, pull, legs, upper, legs]
+        case 6: return [push, pull, legs, upper, legs, mobility]
+        default: return [push, pull, legs, upper, legs, mobility, mobility]
+        }
+    }
+
+    private static func liftingSession(
+        _ name: String,
+        _ focus: String,
+        main: [String],
+        extra: [String],
+        goal: String
+    ) -> PlannedSession {
+        let mainSets: String
+        let extraSets: String
+        let minutes: Int
+
+        switch goal {
+        case "Improve Performance":
+            (mainSets, extraSets, minutes) = ("4 x 4-6", "3 x 8-10", 55)
+        case "Build Muscle":
+            (mainSets, extraSets, minutes) = ("3 x 8-12", "3 x 8-12", 45)
+        case "Lose Fat":
+            // Same lifting as Build Muscle, plus 10 minutes of cardio.
+            (mainSets, extraSets, minutes) = ("3 x 8-12", "3 x 8-12", 55)
+        default:
+            // Maintain Weight, or no recognized goal.
+            (mainSets, extraSets, minutes) = ("2 x 8-12", "2 x 8-12", 35)
+        }
+
+        var exercises = [PlannedExercise("Warm-up and lighter practice sets", "8 min")]
+        exercises += main.map { PlannedExercise($0, "\(mainSets), stop with about 2 good reps left") }
+        exercises += extra.map { PlannedExercise($0, extraSets) }
+        if goal == "Lose Fat" {
+            exercises.append(PlannedExercise("Easy cardio", "10 min"))
+        }
+
+        return PlannedSession(name, focus, minutes, exercises)
+    }
+
+    static func trainingNote(_ sport: String, goal: String) -> String? {
+        guard sport == "Weight Training", goal == "Improve Performance" else { return nil }
+        return "If you can't do 4-6 reps of a main lift with good form, use a lighter weight and do 8-10 reps."
+    }
+
     static func fueling(_ sport: String) -> [String] {
         let shared = ["Include protein and carbohydrates in meals after training.", "Drink fluids regularly; replace extra losses during long or hot sessions."]
         switch sport {
@@ -76,7 +160,8 @@ struct TrainingPlanView: View {
     private var sport: String { profileStore.profile.sport }
     private var soreness: Int { dailyLogStore.todayLog.soreness ?? DailyLog.defaultSoreness }
     private var sleep: Int { dailyLogStore.todayLog.sleepHours ?? DailyLog.defaultSleepHours }
-    private var plan: [PlannedSession] { SportCoach.weeklyPlan(sport, days: profileStore.profile.trainingDays) }
+    private var goal: String { profileStore.profile.goal }
+    private var plan: [PlannedSession] { SportCoach.weeklyPlan(sport, goal: goal, days: profileStore.profile.trainingDays) }
     private var weekWorkouts: [WorkoutEntry] {
         let calendar = Calendar.current
         return workoutStore.workouts.filter { calendar.isDate($0.date, equalTo: Date(), toGranularity: .weekOfYear) }
@@ -114,6 +199,10 @@ struct TrainingPlanView: View {
     private var trainingContent: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Suggested Weekly Sessions").font(.title3.bold())
+            if let note = SportCoach.trainingNote(sport, goal: goal) {
+                Label(note, systemImage: "info.circle")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
             ForEach(Array(plan.enumerated()), id: \.offset) { index, session in
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Session \(index + 1): \(session.id)").font(.headline)
