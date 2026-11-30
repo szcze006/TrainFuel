@@ -360,6 +360,20 @@ struct WorkoutEntry: Identifiable, Codable {
     let type: String
     let duration: Int
     let date: Date
+    var exercises: [LoggedExercise] = []
+
+    // For example: "2 exercises · 5 sets"
+    var exerciseSummary: String? {
+        guard !exercises.isEmpty else {
+            return nil
+        }
+
+        let setCount = exercises.reduce(0) { $0 + $1.sets.count }
+        let exerciseText = exercises.count == 1 ? "exercise" : "exercises"
+        let setText = setCount == 1 ? "set" : "sets"
+
+        return "\(exercises.count) \(exerciseText) · \(setCount) \(setText)"
+    }
 }
 
 // MARK: - WORKOUT STORE
@@ -415,7 +429,8 @@ final class WorkoutStore: ObservableObject {
         name: String,
         type: String,
         duration: Int,
-        date: Date = Date()
+        date: Date = Date(),
+        exercises: [LoggedExercise] = []
     ) {
 
         guard let uid = Auth.auth().currentUser?.uid else {
@@ -427,18 +442,23 @@ final class WorkoutStore: ObservableObject {
             name: name,
             type: type,
             duration: duration,
-            date: date
+            date: date,
+            exercises: exercises
         )
 
         // Show immediately in the app
         workouts.append(workout)
 
-        let workoutData: [String: Any] = [
+        var workoutData: [String: Any] = [
             "name": workout.name,
             "type": workout.type,
             "duration": workout.duration,
             "date": FirebaseFirestore.Timestamp(date: workout.date)
         ]
+
+        if !workout.exercises.isEmpty {
+            workoutData["exercises"] = workout.exercises.map { $0.firestoreData }
+        }
 
         db.collection("users")
             .document(uid)
@@ -470,12 +490,19 @@ final class WorkoutStore: ObservableObject {
             workouts[index] = workout
         }
 
-        let workoutData: [String: Any] = [
+        var workoutData: [String: Any] = [
             "name": workout.name,
             "type": workout.type,
             "duration": workout.duration,
             "date": FirebaseFirestore.Timestamp(date: workout.date)
         ]
+
+        // Remove the field when there are no exercises
+        if workout.exercises.isEmpty {
+            workoutData["exercises"] = FieldValue.delete()
+        } else {
+            workoutData["exercises"] = workout.exercises.map { $0.firestoreData }
+        }
 
         workoutsCollection
             .document(workout.id.uuidString)
@@ -748,6 +775,9 @@ final class WorkoutStore: ObservableObject {
             return nil
         }
 
+        // Older workouts don't have this field
+        let exerciseData = data["exercises"] as? [[String: Any]] ?? []
+
         return WorkoutEntry(
             id: UUID(
                 uuidString: document.documentID
@@ -755,7 +785,8 @@ final class WorkoutStore: ObservableObject {
             name: name,
             type: type,
             duration: duration,
-            date: timestamp.dateValue()
+            date: timestamp.dateValue(),
+            exercises: exerciseData.compactMap { LoggedExercise(data: $0) }
         )
     }
 }
@@ -2181,7 +2212,10 @@ struct MainTabView: View {
                     TrainingPlanView(profileStore: profileStore, workoutStore: workoutStore, mealStore: mealStore, noteStore: noteStore, dailyLogStore: dailyLogStore)
                         .tabItem { Label("Plan", systemImage: "calendar") }
 
-                    FitnessView(workoutStore: workoutStore)
+                    FitnessView(
+                        workoutStore: workoutStore,
+                        measurementUnits: profileStore.profile.measurementUnits
+                    )
                         .tabItem {
                             Label("Fitness", systemImage: "figure.run")
                         }
@@ -4076,6 +4110,7 @@ struct ProfileRow: View {
 struct FitnessView: View {
     
     @ObservedObject var workoutStore: WorkoutStore
+    let measurementUnits: String
 
     @State private var showAddWorkout = false
     @State private var selectedWorkout: WorkoutEntry?
@@ -4205,12 +4240,14 @@ struct FitnessView: View {
             .navigationTitle("Fitness")
             .sheet(isPresented: $showAddWorkout) {
                 WorkoutFormView(
-                    workoutStore: workoutStore
+                    workoutStore: workoutStore,
+                    measurementUnits: measurementUnits
                 )
             }
             .sheet(item: $selectedWorkout) { workout in
                 WorkoutFormView(
                     workoutStore: workoutStore,
+                    measurementUnits: measurementUnits,
                     workoutToEdit: workout
                 )
             }
@@ -4281,6 +4318,13 @@ struct WorkoutRow: View {
                 )
                 .font(.caption)
                 .foregroundStyle(Color.secondary)
+
+                if let exerciseSummary = workout.exerciseSummary {
+
+                    Text(exerciseSummary)
+                        .font(.caption)
+                        .foregroundStyle(Color.secondary)
+                }
             }
 
             Spacer()
@@ -4331,11 +4375,14 @@ struct WorkoutFormView: View {
     @ObservedObject var workoutStore: WorkoutStore
 
     private let workoutToEdit: WorkoutEntry?
+    private let weightUnit: WeightUnit
 
     @State private var workoutName: String
     @State private var workoutType: String
     @State private var duration: String
     @State private var workoutDate: Date
+    @State private var exercises: [LoggedExercise]
+    @State private var exerciseFormItem: ExerciseFormItem?
     @State private var showDeleteAlert = false
 
     private static let defaultTypes = [
@@ -4349,10 +4396,12 @@ struct WorkoutFormView: View {
 
     init(
         workoutStore: WorkoutStore,
+        measurementUnits: String,
         workoutToEdit: WorkoutEntry? = nil
     ) {
         self.workoutStore = workoutStore
         self.workoutToEdit = workoutToEdit
+        self.weightUnit = WeightUnit(measurementUnits: measurementUnits)
 
         _workoutName = State(initialValue: workoutToEdit?.name ?? "")
         _workoutType = State(initialValue: workoutToEdit?.type ?? "Strength")
@@ -4360,6 +4409,7 @@ struct WorkoutFormView: View {
             initialValue: workoutToEdit.map { String($0.duration) } ?? ""
         )
         _workoutDate = State(initialValue: workoutToEdit?.date ?? Date())
+        _exercises = State(initialValue: workoutToEdit?.exercises ?? [])
     }
 
     // Keeps types from sport plans, such as "Soccer", in the list
@@ -4429,6 +4479,8 @@ struct WorkoutFormView: View {
                     Text("Enter a name and a duration from 1 to 600 minutes.")
                 }
 
+                exercisesSection
+
                 Section {
 
                     Button(
@@ -4475,6 +4527,73 @@ struct WorkoutFormView: View {
             } message: {
                 Text("This can't be undone.")
             }
+            .sheet(item: $exerciseFormItem) { item in
+                ExerciseFormView(
+                    exercise: item.exercise,
+                    recentExercises: LoggedExercise.recent(from: workoutStore.workouts),
+                    unit: weightUnit,
+                    onSave: saveExercise
+                )
+            }
+        }
+        // Stops a swipe from closing the form and losing changes
+        .interactiveDismissDisabled()
+    }
+
+    private var exercisesSection: some View {
+
+        Section {
+
+            ForEach(exercises) { exercise in
+
+                Button {
+                    exerciseFormItem = ExerciseFormItem(exercise: exercise)
+                } label: {
+
+                    VStack(alignment: .leading, spacing: 4) {
+
+                        Text(exercise.name)
+                            .font(.headline)
+
+                        Text(exercise.summary(unit: weightUnit))
+                            .font(.subheadline)
+                            .foregroundStyle(Color.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens this exercise to edit")
+            }
+            .onDelete { offsets in
+                exercises.remove(atOffsets: offsets)
+            }
+
+            Button {
+                exerciseFormItem = ExerciseFormItem(exercise: nil)
+            } label: {
+                Label("Add Exercise", systemImage: "plus")
+            }
+            .disabled(exercises.count >= ExerciseLimits.exercises)
+
+        } header: {
+            Text("Exercises (Optional)")
+        } footer: {
+            if exercises.count >= ExerciseLimits.exercises {
+                Text("You can add up to \(ExerciseLimits.exercises) exercises.")
+            } else if !exercises.isEmpty {
+                Text("Tap an exercise to edit it, or swipe left to delete it.")
+            }
+        }
+    }
+
+    // Updates the form only. Firestore changes when the workout is saved.
+    private func saveExercise(_ exercise: LoggedExercise) {
+
+        if let index = exercises.firstIndex(where: { $0.id == exercise.id }) {
+            exercises[index] = exercise
+        } else if exercises.count < ExerciseLimits.exercises {
+            exercises.append(exercise)
         }
     }
 
@@ -4494,7 +4613,8 @@ struct WorkoutFormView: View {
                     name: trimmedName,
                     type: workoutType,
                     duration: minutes,
-                    date: date
+                    date: date,
+                    exercises: exercises
                 )
             )
         } else {
@@ -4502,7 +4622,8 @@ struct WorkoutFormView: View {
                 name: trimmedName,
                 type: workoutType,
                 duration: minutes,
-                date: date
+                date: date,
+                exercises: exercises
             )
         }
 
