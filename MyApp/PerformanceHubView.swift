@@ -199,7 +199,11 @@ struct TrainingCalendarView: View {
     }
 
     private var plan: [PlannedSession] {
-        SportCoach.weeklyPlan(profileStore.profile.sport, days: profileStore.profile.trainingDays)
+        SportCoach.weeklyPlan(
+            profileStore.profile.sport,
+            goal: profileStore.profile.goal,
+            days: profileStore.profile.trainingDays
+        )
     }
     private var currentWeekWorkouts: [WorkoutEntry] {
         workoutStore.workouts.filter {

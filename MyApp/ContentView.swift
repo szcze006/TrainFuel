@@ -4132,7 +4132,7 @@ struct WorkoutRow: View {
 
         switch workout.type {
 
-        case "Strength":
+        case "Strength", "Weight Training":
             return "dumbbell.fill"
 
         case "Cardio":
