@@ -368,10 +368,16 @@ final class WorkoutStore: ObservableObject {
 
     private static let pageSize = 50
 
-    // Holds the newest workouts plus any older days opened in the calendar
+    // Holds the newest workouts plus any older ones loaded for the calendar or Progress
     @Published var workouts: [WorkoutEntry] = []
     @Published private(set) var hasMoreWorkouts = false
     @Published private(set) var isLoadingMoreWorkouts = false
+
+    // Used by the Weekly Trends card
+    @Published private(set) var hasLoadedWorkouts = false
+    @Published private(set) var historyLoadFailed = false
+    @Published private var historyStart: Date?
+    private var isLoadingHistory = false
 
     @Published private var daysLoading: Set<Date> = []
 
@@ -541,6 +547,10 @@ final class WorkoutStore: ObservableObject {
                 guard let documents = snapshot?.documents else {
                     DispatchQueue.main.async {
                         self.isLoadingMoreWorkouts = false
+
+                        if !self.hasLoadedWorkouts {
+                            self.historyLoadFailed = true
+                        }
                     }
                     return
                 }
@@ -553,7 +563,7 @@ final class WorkoutStore: ObservableObject {
                 let isFullPage = documents.count == self.workoutLimit
 
                 DispatchQueue.main.async {
-                    // Keep older days already opened in the calendar
+                    // Keep older workouts already loaded
                     let olderWorkouts = self.workouts.filter {
                         !recentIDs.contains($0.id) &&
                         $0.date < oldestRecentDate ?? .distantPast
@@ -563,6 +573,11 @@ final class WorkoutStore: ObservableObject {
                     self.oldestListedDate = oldestRecentDate
                     self.hasMoreWorkouts = isFullPage
                     self.isLoadingMoreWorkouts = false
+
+                    if !self.hasLoadedWorkouts {
+                        self.hasLoadedWorkouts = true
+                        self.historyLoadFailed = false
+                    }
                 }
             }
     }
@@ -628,6 +643,90 @@ final class WorkoutStore: ObservableObject {
                         !existingIDs.contains($0.id)
                     }
                     self.loadedDays.insert(dayStart)
+                }
+            }
+    }
+
+    // True when every workout from this date onwards has been loaded
+    func hasHistory(since start: Date) -> Bool {
+
+        guard hasLoadedWorkouts else {
+            return false
+        }
+
+        if !hasMoreWorkouts {
+            return true
+        }
+
+        if let oldestListedDate = oldestListedDate, oldestListedDate < start {
+            return true
+        }
+
+        if let historyStart = historyStart, historyStart <= start {
+            return true
+        }
+
+        return false
+    }
+
+    // Loads the workouts between this date and the oldest listed one
+    func loadHistory(since start: Date) {
+
+        guard !isLoadingHistory, !hasHistory(since: start) else {
+            return
+        }
+
+        guard hasLoadedWorkouts else {
+
+            // The first load failed, so try it again
+            if historyLoadFailed {
+                historyLoadFailed = false
+                listenForRecentWorkouts()
+            }
+            return
+        }
+
+        guard let workoutsCollection = workoutsCollection else {
+            historyLoadFailed = true
+            return
+        }
+
+        isLoadingHistory = true
+        historyLoadFailed = false
+
+        // Ask the server because the copy on the phone may be incomplete
+        workoutsCollection
+            .whereField("date", isGreaterThanOrEqualTo: Timestamp(date: start))
+            .whereField("date", isLessThanOrEqualTo: Timestamp(date: oldestListedDate ?? Date()))
+            .getDocuments(source: .server) { [weak self] snapshot, error in
+
+                guard let self = self else {
+                    return
+                }
+
+                if let error = error {
+                    print(
+                        "Error loading workout history: \(error.localizedDescription)"
+                    )
+                }
+
+                let olderWorkouts = snapshot?.documents.compactMap {
+                    Self.workout(from: $0)
+                }
+
+                DispatchQueue.main.async {
+                    self.isLoadingHistory = false
+
+                    guard let olderWorkouts = olderWorkouts else {
+                        self.historyLoadFailed = true
+                        return
+                    }
+
+                    let existingIDs = Set(self.workouts.map { $0.id })
+                    self.workouts += olderWorkouts.filter {
+                        !existingIDs.contains($0.id)
+                    }
+                    self.historyStart = start
                 }
             }
     }
@@ -3337,6 +3436,11 @@ struct ProgressScreen: View {
                     .padding(20)
                     .background(Color.white)
                     .clipShape(RoundedRectangle(cornerRadius: 18))
+
+                    WeeklyTrendsCard(
+                        workoutStore: workoutStore,
+                        weeklyGoal: profileStore.profile.trainingDays
+                    )
 
                     VStack(alignment: .leading, spacing: 12) {
 
