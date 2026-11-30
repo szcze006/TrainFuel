@@ -3556,10 +3556,10 @@ struct ProfileView: View {
 
             ScrollView {
 
-                VStack(spacing: 22) {
+                VStack(spacing: 16) {
 
                     Image(systemName: "person.crop.circle.fill")
-                        .font(.system(size: 90))
+                        .font(.system(size: 64))
                         .foregroundStyle(Color.trainBlue)
 
                     Text(
@@ -3654,6 +3654,7 @@ struct ProfileView: View {
             }
             .background(Color.trainBackground)
             .navigationTitle("Profile")
+            .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showEditProfile) {
                 EditProfileView(profileStore: profileStore)
             }
@@ -4193,28 +4194,12 @@ struct FitnessView: View {
                     .clipShape(
                         RoundedRectangle(cornerRadius: 18)
                     )
-
-                    // MARK: Log Workout Button
-
-                    Button {
-                        showAddWorkout = true
-                    } label: {
-
-                        Label(
-                            "Log Workout",
-                            systemImage: "plus.circle.fill"
-                        )
-                        .fontWeight(.bold)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.trainBlue)
-                        .foregroundStyle(Color.white)
-                        .clipShape(
-                            RoundedRectangle(cornerRadius: 15)
-                        )
-                    }
                 }
                 .padding()
+            }
+            // Keeps the button on screen and adds room below the list for it
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                logWorkoutButton
             }
             .background(Color.trainBackground)
             .navigationTitle("Fitness")
@@ -4230,6 +4215,30 @@ struct FitnessView: View {
                 )
             }
         }
+    }
+
+    private var logWorkoutButton: some View {
+
+        Button {
+            showAddWorkout = true
+        } label: {
+
+            Label(
+                "Log Workout",
+                systemImage: "plus.circle.fill"
+            )
+            .fontWeight(.bold)
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(Color.trainBlue)
+            .foregroundStyle(Color.white)
+            .clipShape(
+                RoundedRectangle(cornerRadius: 15)
+            )
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 10)
+        .background(Color.trainBackground)
     }
 
     private func editableRow(_ workout: WorkoutEntry) -> some View {
