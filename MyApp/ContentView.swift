@@ -3093,6 +3093,10 @@ struct NutritionView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
 
+                    Sprint5NutritionAnalytics(mealStore: mealStore, profileStore: profileStore)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+
                     if todayMeals.isEmpty {
 
                         VStack(spacing: 12) {
@@ -4667,4 +4671,77 @@ struct WorkoutFormView: View {
 
 #Preview {
     ContentView()
+}
+
+
+// MARK: - SPRINT 5 NUTRITION ANALYTICS
+struct Sprint5NutritionAnalytics: View {
+    @ObservedObject var mealStore: MealStore
+    @ObservedObject var profileStore: ProfileStore
+    @State private var proteinMode = false
+
+    private var days: [Date] {
+        let calendar = Calendar.current
+        return (0...6).reversed().compactMap {
+            calendar.date(byAdding: .day, value: -$0, to: calendar.startOfDay(for: Date()))
+        }
+    }
+    private func amount(_ day: Date) -> Int {
+        max(0, proteinMode ? mealStore.totalProtein(on: day) : mealStore.totalCalories(on: day))
+    }
+    private var goal: Int {
+        max(1, proteinMode ? profileStore.profile.proteinGoal : profileStore.profile.calorieGoal)
+    }
+    private var loggedDays: [Date] { days.filter { !mealStore.meals(on: $0).isEmpty } }
+    private var average: Int {
+        loggedDays.isEmpty ? 0 : loggedDays.reduce(0) { $0 + amount($1) } / loggedDays.count
+    }
+    private var scale: Double { Double(max(goal, days.map { amount($0) }.max() ?? 0)) }
+    private var unit: String { proteinMode ? "g" : "kcal" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Weekly Nutrition", systemImage: "chart.bar.xaxis").font(.headline)
+            Text("Last seven days, including today").font(.caption).foregroundStyle(.secondary)
+            Picker("Nutrient", selection: $proteinMode) {
+                Text("Calories").tag(false)
+                Text("Protein").tag(true)
+            }.pickerStyle(.segmented)
+            HStack {
+                StatBox(title: "Logged-day avg", value: "\(average) \(unit)")
+                StatBox(title: "Days logged", value: "\(loggedDays.count)/7")
+                StatBox(title: "Target reached", value: "\(loggedDays.filter { amount($0) >= goal }.count)/7")
+            }
+            GeometryReader { geometry in
+                ZStack(alignment: .bottom) {
+                    HStack(alignment: .bottom, spacing: 5) {
+                        ForEach(days, id: \.self) { day in
+                            VStack(spacing: 3) {
+                                Text("\(amount(day))").font(.system(size: 9)).lineLimit(1).minimumScaleFactor(0.6)
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(Color.trainBlue.opacity(mealStore.meals(on: day).isEmpty ? 0.15 : 0.85))
+                                    .frame(height: max(2, (geometry.size.height - 20) * CGFloat(Double(amount(day)) / scale)))
+                            }.frame(maxWidth: .infinity)
+                            .accessibilityLabel(day.formatted(date: .abbreviated, time: .omitted))
+                            .accessibilityValue("\(amount(day)) \(unit)")
+                        }
+                    }
+                    Path { path in
+                        let y = geometry.size.height - (geometry.size.height - 20) * CGFloat(Double(goal) / scale)
+                        path.move(to: CGPoint(x: 0, y: y))
+                        path.addLine(to: CGPoint(x: geometry.size.width, y: y))
+                    }.stroke(Color.secondary, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    .allowsHitTesting(false)
+                }
+            }.frame(height: 135)
+            HStack(spacing: 5) {
+                ForEach(days, id: \.self) { day in
+                    Text(day.formatted(.dateTime.weekday(.abbreviated)))
+                        .font(.caption2).frame(maxWidth: .infinity)
+                }
+            }
+            Text("Dashed line: current target of \(goal) \(unit). Unlogged days are not included in the average.")
+                .font(.caption2).foregroundStyle(.secondary)
+        }.padding().background(Color.white, in: RoundedRectangle(cornerRadius: 14))
+    }
 }
