@@ -16,6 +16,109 @@ struct PlannedSession: Identifiable {
     }
 }
 
+// MARK: - Logging a planned session
+
+struct PlannedSetsAndReps {
+    let sets: Int
+    let reps: Int
+    let isEachLeg: Bool
+}
+
+extension PlannedExercise {
+
+    // Reads "3 x 8", "3 x 8-12", "3 x 8/leg" and "4 x 4 reps". A tip can follow a comma.
+    // Returns nil for anything else, such as "3 x 25 sec", instead of guessing.
+    var setsAndReps: PlannedSetsAndReps? {
+        let textBeforeTip = prescription.components(separatedBy: ",")[0]
+        let parts = textBeforeTip.components(separatedBy: " x ")
+
+        guard parts.count == 2, let sets = Int(parts[0]) else {
+            return nil
+        }
+
+        var repsText = parts[1]
+        let isEachLeg = repsText.hasSuffix("/leg")
+
+        if isEachLeg {
+            repsText.removeLast("/leg".count)
+        } else if repsText.hasSuffix(" reps") {
+            repsText.removeLast(" reps".count)
+        }
+
+        // A range has two numbers, and the first one is used
+        let repsParts = repsText.components(separatedBy: "-")
+        let repsNumbers = repsParts.compactMap { Int($0) }
+
+        guard
+            repsNumbers.count == repsParts.count,
+            repsNumbers.count <= 2,
+            let reps = repsNumbers.first,
+            ExerciseLimits.sets.contains(sets),
+            ExerciseLimits.reps.contains(reps)
+        else {
+            return nil
+        }
+
+        return PlannedSetsAndReps(sets: sets, reps: reps, isEachLeg: isEachLeg)
+    }
+}
+
+// Holds a filled-in workout until the user saves or cancels it.
+struct PlannedWorkoutItem: Identifiable {
+    let id = UUID()
+    let workout: WorkoutEntry
+    let note: String
+
+    init(session: PlannedSession, sport: String, previousWorkouts: [WorkoutEntry]) {
+
+        let exercises = session.exercises.compactMap { planned -> LoggedExercise? in
+            guard let details = planned.setsAndReps else {
+                return nil
+            }
+
+            let name = details.isEachLeg ? "\(planned.id) (each leg)" : planned.id
+            let weightKg = LoggedExercise.lastWeightKg(for: name, in: previousWorkouts)
+
+            return LoggedExercise(
+                name: name,
+                sets: (0..<details.sets).map { _ in
+                    LoggedSet(reps: details.reps, weightKg: weightKg)
+                }
+            )
+        }
+
+        workout = WorkoutEntry(
+            name: session.id,
+            type: sport,
+            duration: session.minutes,
+            date: Date(),
+            exercises: exercises
+        )
+
+        note = Self.note(
+            for: exercises,
+            leftOutExercises: exercises.count < session.exercises.count
+        )
+    }
+
+    private static func note(
+        for exercises: [LoggedExercise],
+        leftOutExercises: Bool
+    ) -> String {
+        var sentences = ["Filled in from your plan. Check that the details match what you did."]
+
+        if exercises.contains(where: { $0.sets.first?.weightKg != nil }) {
+            sentences.append("Weights are from the last time you logged each exercise.")
+        }
+
+        if leftOutExercises {
+            sentences.append("Timed and some other exercises aren't included.")
+        }
+
+        return sentences.joined(separator: " ")
+    }
+}
+
 // Pure functions make the recommendations easy to unit test.
 enum SportCoach {
     static func templates(_ sport: String) -> [PlannedSession] {
@@ -157,6 +260,8 @@ struct TrainingPlanView: View {
     @ObservedObject var dailyLogStore: DailyLogStore
     @State private var selectedSection = 0
     @State private var completedName: String? = nil
+    @State private var plannedWorkout: PlannedWorkoutItem?
+    @State private var savedWorkoutName: String?
     private var sport: String { profileStore.profile.sport }
     private var soreness: Int { dailyLogStore.todayLog.soreness ?? DailyLog.defaultSoreness }
     private var sleep: Int { dailyLogStore.todayLog.sleepHours ?? DailyLog.defaultSleepHours }
@@ -194,7 +299,22 @@ struct TrainingPlanView: View {
             .alert("Workout logged", isPresented: Binding(get: { completedName != nil }, set: { if !$0 { completedName = nil } })) {
                 Button("OK") { completedName = nil }
             } message: { Text("Your workout was added to the Fitness and Progress history.") }
+            // Waits until the form closes before showing "Workout logged"
+            .sheet(item: $plannedWorkout, onDismiss: showSavedMessage) { item in
+                WorkoutFormView(
+                    workoutStore: workoutStore,
+                    measurementUnits: profileStore.profile.measurementUnits,
+                    startingWorkout: item.workout,
+                    startingNote: item.note,
+                    onSave: { savedWorkoutName = item.workout.name }
+                )
+            }
         }
+    }
+    // Does nothing after Cancel, because there's no saved name
+    private func showSavedMessage() {
+        completedName = savedWorkoutName
+        savedWorkoutName = nil
     }
     private var trainingContent: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -215,8 +335,11 @@ struct TrainingPlanView: View {
                         }.font(.subheadline)
                     }
                     Button {
-                        workoutStore.addWorkout(name: session.id, type: sport, duration: session.minutes)
-                        completedName = session.id
+                        plannedWorkout = PlannedWorkoutItem(
+                            session: session,
+                            sport: sport,
+                            previousWorkouts: workoutStore.workouts
+                        )
                     } label: {
                         Label("Log Completed Workout", systemImage: "checkmark.circle.fill")
                             .frame(maxWidth: .infinity)

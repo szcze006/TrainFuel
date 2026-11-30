@@ -75,6 +75,27 @@ struct LoggedExercise: Identifiable, Codable, Equatable {
 
         return recentExercises
     }
+
+    // Returns nil if the last time had different weights, or no weight
+    static func lastWeightKg(
+        for name: String,
+        in workouts: [WorkoutEntry]
+    ) -> Double? {
+        let searchName = name.lowercased()
+
+        for workout in workouts.sorted(by: { $0.date > $1.date }) {
+            let sets = workout.exercises
+                .filter { $0.name.lowercased() == searchName }
+                .flatMap { $0.sets }
+
+            if let firstSet = sets.first {
+                let weightsMatch = sets.allSatisfy { $0.weightKg == firstSet.weightKg }
+                return weightsMatch ? firstSet.weightKg : nil
+            }
+        }
+
+        return nil
+    }
 }
 
 enum ExerciseLimits {

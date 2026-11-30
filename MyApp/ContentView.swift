@@ -4368,6 +4368,7 @@ struct WorkoutRow: View {
 // MARK: - WORKOUT FORM
 
 // Adds a new workout, or edits one when workoutToEdit is set.
+// startingWorkout fills in a new workout, but doesn't edit a saved one.
 struct WorkoutFormView: View {
 
     @Environment(\.dismiss) private var dismiss
@@ -4375,6 +4376,9 @@ struct WorkoutFormView: View {
     @ObservedObject var workoutStore: WorkoutStore
 
     private let workoutToEdit: WorkoutEntry?
+    private let startingType: String?
+    private let startingNote: String?
+    private let onSave: () -> Void
     private let weightUnit: WeightUnit
 
     @State private var workoutName: String
@@ -4397,31 +4401,39 @@ struct WorkoutFormView: View {
     init(
         workoutStore: WorkoutStore,
         measurementUnits: String,
-        workoutToEdit: WorkoutEntry? = nil
+        workoutToEdit: WorkoutEntry? = nil,
+        startingWorkout: WorkoutEntry? = nil,
+        startingNote: String? = nil,
+        onSave: @escaping () -> Void = {}
     ) {
+        let details = workoutToEdit ?? startingWorkout
+
         self.workoutStore = workoutStore
         self.workoutToEdit = workoutToEdit
+        self.startingType = details?.type
+        self.startingNote = startingNote
+        self.onSave = onSave
         self.weightUnit = WeightUnit(measurementUnits: measurementUnits)
 
-        _workoutName = State(initialValue: workoutToEdit?.name ?? "")
-        _workoutType = State(initialValue: workoutToEdit?.type ?? "Strength")
+        _workoutName = State(initialValue: details?.name ?? "")
+        _workoutType = State(initialValue: details?.type ?? "Strength")
         _duration = State(
-            initialValue: workoutToEdit.map { String($0.duration) } ?? ""
+            initialValue: details.map { String($0.duration) } ?? ""
         )
-        _workoutDate = State(initialValue: workoutToEdit?.date ?? Date())
-        _exercises = State(initialValue: workoutToEdit?.exercises ?? [])
+        _workoutDate = State(initialValue: details?.date ?? Date())
+        _exercises = State(initialValue: details?.exercises ?? [])
     }
 
     // Keeps types from sport plans, such as "Soccer", in the list
     private var workoutTypes: [String] {
         guard
-            let savedType = workoutToEdit?.type,
-            !Self.defaultTypes.contains(savedType)
+            let startingType = startingType,
+            !Self.defaultTypes.contains(startingType)
         else {
             return Self.defaultTypes
         }
 
-        return [savedType] + Self.defaultTypes
+        return [startingType] + Self.defaultTypes
     }
 
     private var trimmedName: String {
@@ -4444,6 +4456,16 @@ struct WorkoutFormView: View {
         NavigationStack {
 
             Form {
+
+                if let startingNote = startingNote {
+
+                    Section {
+
+                        Label(startingNote, systemImage: "info.circle")
+                            .font(.subheadline)
+                            .foregroundStyle(Color.secondary)
+                    }
+                }
 
                 Section {
 
@@ -4627,6 +4649,7 @@ struct WorkoutFormView: View {
             )
         }
 
+        onSave()
         dismiss()
     }
 
