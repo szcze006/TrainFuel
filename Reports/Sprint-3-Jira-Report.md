@@ -1,101 +1,92 @@
-# Sprint 3 Jira Report - TrainFuel
+# TrainFUEL — Sprint 3 Jira Report
 
-**Project:** Fitness/Nutrition (TFUEL)  
-**Jira Project:** https://rangers-team-ik0pzjj8.atlassian.net/jira/software/projects/TFUEL  
-**Sprint:** Sprint 3  
-**Contributor:** Casper Szczepaniak  
-**Report Date:** October 19, 2026
+**Contributor:** Casper Szczepaniak (szcze006)  
+**Report date (corrected snapshot):** November 30, 2026  
+**Sprint dates (Jira, America/Chicago):** October 6 – October 21, 2026  
+**Sprint ID:** 4  
+**Actual sprint closure:** November 1, 2026  
+**Project:** [Fitness/Nutrition (TFUEL)](https://rangers-team-ik0pzjj8.atlassian.net/jira/software/projects/TFUEL/summary)
 
-## Sprint 3 Summary
-
-During Sprint 3, I completed development and testing of 13 feature tasks for the TrainFuel iOS application. My work focused on sport-specific workout planning, recovery recommendations, nutrition guidance, hydration tracking, workout scheduling, and performance insights.
-
-I implemented the Sports Coach and Performance Hub features in SwiftUI and integrated them into the existing application. The changes were submitted and merged into the development branch through GitHub pull requests.
-
-## Sprint Commitment vs Delivery
+## Sprint commitment vs delivery
 
 | Metric | Count |
 |---|---:|
-| Feature tasks delivered | 13 |
-| Feature tasks reported completed and tested | 13 |
-| Feature tasks reported incomplete | 0 |
-| Feature tasks documented in Jira | 13 |
+| Issues committed at start | 1 |
+| Issues added during sprint | 19 |
+| Current sprint membership | 20 |
+| Issues currently Done | 20 |
+| Issues not Done | 0 |
 
-**Jira reconciliation note:** These 13 tasks were documented in Jira after implementation. As of the report check, they were in the backlog rather than formally assigned to Sprint 3. Therefore, the counts above describe delivered development work, not Jira's historical sprint commitment or velocity.
+Historical commitment and additions are taken from Kacper's contemporaneous report, reconciled with current Jira membership. Current Done status does not independently establish the date of completion or testing.
 
-## Issue Breakdown by Type
+## Issue breakdown
 
-| Issue Type | Total | Reported Development Complete | Jira Status at Report Check |
-|---|---:|---:|---|
-| Task | 13 | 13 | To Do |
-| Story | 0 | 0 | N/A |
-| Bug | 0 | 0 | N/A |
+| Type | To Do | In Progress | Done |
+|---|---:|---:|---:|
+| Task | 0 | 0 | 20 |
+| Story | 0 | 0 | 0 |
+| Bug | 0 | 0 | 0 |
 
-## Per-Student Work Allocation
+## Sprint issues
 
-| Student | Issues Assigned | Development Completed |
-|---|---:|---:|
-| Casper Szczepaniak | 13 | 13 |
+| Issue | Description | Assignee | Points | Jira status |
+|---|---|---|---:|---|
+| [TFUEL-34](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-34) | Add Email Verification | Kacper Miczek | 2 | Done |
+| [TFUEL-38](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-38) | Implement Hydration Tracker | Casper Szczepaniak | 3 | Done |
+| [TFUEL-39](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-39) | Add Training Calendar and Workout Schedule | Casper Szczepaniak | 3 | Done |
+| [TFUEL-40](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-40) | Add Performance Insights Dashboard | Casper Szczepaniak | 5 | Done |
+| [TFUEL-41](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-41) | Add Meal Suggestions and Daily Goals | Casper Szczepaniak | 5 | Done |
+| [TFUEL-42](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-42) | Add Sports Coach and Recovery Check-in | Casper Szczepaniak | 5 | Done |
+| [TFUEL-43](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-43) | Build Sport-Specific Weekly Training Plans | Casper Szczepaniak | 3 | Done |
+| [TFUEL-44](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-44) | Show Exercise Sets Reps and Duration | Casper Szczepaniak | 2 | Done |
+| [TFUEL-45](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-45) | Log Completed Coach Workouts | Casper Szczepaniak | 3 | Done |
+| [TFUEL-46](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-46) | Add Sport-Specific Fueling Guidance | Casper Szczepaniak | 2 | Done |
+| [TFUEL-47](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-47) | Add Sleep and Soreness Recovery Inputs | Casper Szczepaniak | 3 | Done |
+| [TFUEL-48](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-48) | Add Performance Hub Navigation Tab | Casper Szczepaniak | 2 | Done |
+| [TFUEL-49](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-49) | Connect Performance Hub to Existing Data Stores | Casper Szczepaniak | 5 | Done |
+| [TFUEL-50](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-50) | Test Sprint 3 Tracking and Data Persistence | Casper Szczepaniak | 3 | Done |
+| [TFUEL-51](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-51) | Fix Daily Nutrition Tracking and Totals | Kacper Miczek | 3 | Done |
+| [TFUEL-53](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-53) | Add Password Reset and Improve Authentication Error Handling | Kacper Miczek | 2 | Done |
+| [TFUEL-54](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-54) | Add Personal Measurements and Activity Inputs to Profile | Kacper Miczek | 3 | Done |
+| [TFUEL-55](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-55) | Implement Personalized Calorie and Protein Targets | Kacper Miczek | 5 | Done |
+| [TFUEL-56](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-56) | View Meal History by Date | Kacper Miczek | 3 | Done |
+| [TFUEL-57](https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-57) | Move Fitness tab to tab bar and add per-day training calendar to Plan | Kacper Miczek | 2 | Done |
 
-## Estimation and Accuracy
+## Per-student allocation
+
+| Student | Assigned | Done | Recorded points | Done points |
+|---|---:|---:|---:|---:|
+| Casper Szczepaniak | 13 | 13 | 44 | 44 |
+| Kacper Miczek | 7 | 7 | 20 | 20 |
+
+## Estimation and accuracy
 
 | Metric | Value |
-|---|---:|
-| Total estimated points for delivered tasks | 44 |
-| Points associated with reported completed development | 44 |
-| Reported development completion | 100% |
-| Historical Jira sprint commitment | Not established |
+|---|---|
+| Initial committed points | 2 |
+| Added points | 62 |
+| Current recorded points | 64 |
+| Done points | 64 |
+| Issue completion | 100% |
 
-The 44 points represent the estimates recorded on TFUEL-38 through TFUEL-50. They should not be interpreted as verified Jira sprint velocity until the sprint records are reconciled.
+## Workflow checklist
 
-## Completed Sprint 3 Work
+- [x] Sprint dates and report date recorded
+- [x] Jira assignees, issue types, points and current statuses reconciled
+- [x] Evidence links included
+- [x] Sprint closed in Jira
+- [ ] Independent verification of every historical workflow transition and acceptance test (not established by current status alone)
 
-| Jira Issue | Completed Feature | Story Points |
-|---|---|---:|
-| TFUEL-38 | Hydration Tracker | 3 |
-| TFUEL-39 | Training Calendar and Workout Schedule | 3 |
-| TFUEL-40 | Performance Insights Dashboard | 5 |
-| TFUEL-41 | Meal Suggestions and Daily Goals | 5 |
-| TFUEL-42 | Sports Coach and Recovery Check-in | 5 |
-| TFUEL-43 | Sport-Specific Weekly Training Plans | 3 |
-| TFUEL-44 | Exercise Sets, Repetitions, and Duration | 2 |
-| TFUEL-45 | Completed Workout Logging | 3 |
-| TFUEL-46 | Sport-Specific Fueling Guidance | 2 |
-| TFUEL-47 | Sleep and Soreness Recovery Inputs | 3 |
-| TFUEL-48 | Performance Hub Navigation Tab | 2 |
-| TFUEL-49 | Performance Hub Data Store Integration | 5 |
-| TFUEL-50 | Sprint 3 Tracking and Persistence Testing | 3 |
-| **Total** | **13 tasks** | **44** |
+## Blockers, scope changes and spillover
 
-## Workflow Discipline
+Late ticket documentation and Firestore persistence work; 19 issues added. No currently incomplete sprint issues.
 
-- Development work was organized into separate feature branches.
-- Sports Coach and Performance Hub changes were merged through GitHub pull requests.
-- The contributor reports that all 13 features were completed and tested.
-- Jira issues were created to document the implemented features.
-- Jira sprint membership and workflow statuses still require reconciliation with the completed work.
+## Evidence
 
-## Blockers and Scope Changes
+- [Sprint-filtered Jira issues](https://rangers-team-ik0pzjj8.atlassian.net/issues/?jql=project%20%3D%20TFUEL%20AND%20sprint%20%3D%204)
+- [Sprint report](https://rangers-team-ik0pzjj8.atlassian.net/jira/software/projects/TFUEL/boards/1/reports/sprint-retrospective?sprint=4)
+- [Board](https://rangers-team-ik0pzjj8.atlassian.net/jira/software/projects/TFUEL/boards/1)
+- [Backlog](https://rangers-team-ik0pzjj8.atlassian.net/jira/software/projects/TFUEL/boards/1/backlog)
+- [Kacper's report](https://github.com/szcze006/TrainFuel/blob/main/docs/Sprint-3-Jira-KM-Report.md)
 
-- The feature work was completed before the detailed Jira tasks were assigned to Sprint 3.
-- Jira therefore does not yet reflect the completed development work in its sprint statistics.
-- No incomplete development tasks were reported by the contributor.
-- Jira workflow cleanup remains an administrative follow-up, not an additional application feature.
 
-## Jira Evidence Links
-
-**Project:** https://rangers-team-ik0pzjj8.atlassian.net/jira/software/projects/TFUEL
-
-**Backlog:** https://rangers-team-ik0pzjj8.atlassian.net/jira/software/projects/TFUEL/boards/1/backlog
-
-**Board:** https://rangers-team-ik0pzjj8.atlassian.net/jira/software/projects/TFUEL/boards/1
-
-**Sprint Reports:** https://rangers-team-ik0pzjj8.atlassian.net/jira/software/projects/TFUEL/boards/1/reports
-
-**Example Issue:** https://rangers-team-ik0pzjj8.atlassian.net/browse/TFUEL-38
-
-## Conclusion
-
-Sprint 3 delivered 13 feature tasks totaling 44 estimated story points. The completed work expanded TrainFuel with personalized sports coaching, workout scheduling, recovery guidance, nutrition tools, hydration tracking, and performance insights.
-
-The application features were completed and tested according to the contributor's confirmation. The remaining administrative task is to align Jira's sprint membership and issue statuses with that work.
