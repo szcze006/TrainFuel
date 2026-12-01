@@ -1,77 +1,58 @@
-
-# Sprint 3 GitHub Report - TrainFuel
+# TrainFUEL — Sprint 3 GitHub Report
 
 **Repository:** https://github.com/szcze006/TrainFuel  
-**Sprint:** Sprint 3  
-**Contributor:** Casper Szczepaniak  
-**Report Date:** October 19, 2026
+**Contributor:** Casper Szczepaniak (szcze006)  
+**Report date (corrected snapshot):** November 30, 2026  
+**Sprint dates (Jira, America/Chicago):** October 6 – October 21, 2026
 
-## Sprint 3 Summary
+## Pull requests merged during the sprint
 
-During Sprint 3, I completed development and testing of the Sports Coach and Performance Hub features for TrainFuel, an iOS fitness and nutrition application built with SwiftUI.
+| PR | Author | Reviewers / review status | Merge date (Chicago time) | Base | PR commits |
+|---|---|---|---|---|---:|
+| [#8 — Personalized training and recovery features](https://github.com/szcze006/TrainFuel/pull/8) | szcze006 | No formal review recorded | October 19, 2026, 5:21 PM CDT | dev | 1 |
+| [#9 — Add performance hub with nutrition hydration calendar and analytics](https://github.com/szcze006/TrainFuel/pull/9) | szcze006 | No formal review recorded | October 19, 2026, 6:16 PM CDT | dev | 1 |
+| [#10 — Feature/sprint 3 reports](https://github.com/szcze006/TrainFuel/pull/10) | szcze006 | No formal review recorded | October 19, 2026, 6:59 PM CDT | main | 6 |
 
-My contributions covered 13 Jira feature tasks totaling 44 estimated story points. I developed the features on separate Git branches, committed my changes, and submitted pull requests for integration into the development branch.
+Reviewer information comes from GitHub's review submissions. A merged PR without a recorded review is not an approved review.
 
-## Merged Pull Requests
+## Individual contribution
 
-| Pull Request | GitHub Link | Author | Reviewers | Merge Date |
-|---|---|---|---|---|
-| Sports Coach and sport-specific training features | [PR #8](https://github.com/szcze006/TrainFuel/pull/8) | Casper Szczepaniak | Verify in GitHub | Verify in GitHub |
-| Performance Hub and tracking features | [Merged PRs](https://github.com/szcze006/TrainFuel/pulls?q=is%3Apr+is%3Amerged) | Casper Szczepaniak | Verify in GitHub | Verify in GitHub |
+Implemented Sports Coach and Performance Hub, including sport-specific training, recovery guidance, hydration, calendar, meal ideas and insights. Feature PRs #8 and #9 merged into dev; report PR #10 merged into main.
 
-Both feature branches were reported merged into `dev`. Exact PR metadata should be confirmed against GitHub before final submission.
-
-## Completed Development Work
-
-### Sports Coach
-
-I implemented sport-specific workout recommendations, weekly training plans, exercise sets and repetitions, workout durations, fueling guidance, and sleep and soreness recovery check-ins.
-
-The feature provides training recommendations based on the user's selected sport and integrates with the existing TrainFuel application.
-
-### Performance Hub
-
-I implemented the Performance Hub interface and integrated it into the application's navigation.
-
-The feature includes hydration tracking, daily nutrition goals, meal suggestions, workout scheduling, performance insights, and connections to existing application data.
-
-### Testing and Integration
-
-I built and tested the completed Sprint 3 features in Xcode. I verified the application navigation and feature behavior before reporting the development work complete.
-
-The implementation was organized across the `feature/sprint-3` and `feature/performance-hub` branches.
-
-## Commit Activity
+## Commit activity
 
 | Metric | Value |
 |---|---|
-| Total commits during Sprint 3 | Pending verification from Git history |
-| First Sprint 3 commit | Pending verification |
-| Last Sprint 3 commit | Pending verification |
-| Feature pull requests reported merged | 2 |
+| Verified feature commits listed below | 2 |
+| Verified documentation/demo commits listed below | 2 |
+| First listed commit date | Oct 19, 2026 |
+| Last listed commit date | Oct 19, 2026 |
+| Count scope | Listed unique commits; excludes merge commits and partner commits. Not represented as an exhaustive repository-wide author count. |
 
-Commit totals and dates must be calculated using the official Sprint 3 date range and Git history.
+| Commit | Description | Date (Chicago time, 2026) |
+|---|---|---|
+| [1ef2a9e](https://github.com/szcze006/TrainFuel/commit/1ef2a9eca704bae4940cb24c34378cf7a24117c9) | Add sport-specific training plans and recovery recommendations | Oct 19 |
+| [875074c](https://github.com/szcze006/TrainFuel/commit/875074c9cadc840d308b955bc6569056f4572f89) | Add performance hub with nutrition hydration calendar and analytics | Oct 19 |
+| [4e402fe](https://github.com/szcze006/TrainFuel/commit/4e402fef15325f559a9c020c77d1d0bc9cc0bc3f) | Add Sprint 3 Jira and GitHub reports | Oct 19 |
+| [a4cc912](https://github.com/szcze006/TrainFuel/commit/a4cc9121fb01d9b33e5177b793ee71d3cdcdecc0) | Update Sprint 3 Jira and GitHub reports | Oct 19 |
 
-## Git Workflow
+PR #10 includes earlier feature commits and merges; duplicate commits are excluded from the individual table.
 
-I used feature branches to keep Sprint 3 changes separate from the shared development branch.
+## Git workflow and evidence
 
-After completing development, I committed my changes and submitted pull requests targeting `dev`. This allowed the changes to be integrated through GitHub's pull request workflow.
+- Feature branches feature/sprint-3 and feature/performance-hub; PRs #8 and #9 to dev. Documentation PR #10 to main.
+- [Repository](https://github.com/szcze006/TrainFuel)
+- [Pull requests](https://github.com/szcze006/TrainFuel/pulls)
+- [Jira sprint issues](https://rangers-team-ik0pzjj8.atlassian.net/issues/?jql=project%20%3D%20TFUEL%20AND%20sprint%20%3D%204)
 
-The report files were also prepared on a separate documentation branch, `feature/sprint-3-reports`, for submission through a pull request.
+## Final verification checklist
 
-## GitHub Evidence
+- [x] Report and official sprint dates recorded
+- [x] Actual PR number, author and links recorded
+- [x] Review submission records checked
+- [x] Commit dates and evidence links recorded
+- [x] Feature PR merged and actual merge date recorded
+- [ ] Formal peer approval recorded (not recorded)
+- [ ] Full independent regression/device testing evidence available
 
-**Repository:** https://github.com/szcze006/TrainFuel
-
-**Merged Pull Requests:** https://github.com/szcze006/TrainFuel/pulls?q=is%3Apr+is%3Amerged
-
-**Sports Coach PR:** https://github.com/szcze006/TrainFuel/pull/8
-
-**Development Branch:** https://github.com/szcze006/TrainFuel/tree/dev
-
-## Conclusion
-
-Sprint 3 expanded TrainFuel with sports coaching, recovery recommendations, workout scheduling, nutrition tools, hydration tracking, and performance insights.
-
-I completed and tested the reported development work and integrated the feature changes through GitHub pull requests. The remaining report verification involves recording the exact commit statistics, PR reviewers, and merge dates from GitHub.
+**Status:** Historical report reconciled against available GitHub metadata. Missing formal reviews and test evidence are disclosed, not inferred.
