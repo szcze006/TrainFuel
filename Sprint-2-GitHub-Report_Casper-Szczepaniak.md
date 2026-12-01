@@ -1,105 +1,59 @@
-# Sprint 2 GitHub Report - Casper Szczepaniak
+# TrainFUEL — Sprint 2 GitHub Report
 
-## Repository
+**Repository:** https://github.com/szcze006/TrainFuel  
+**Contributor:** Casper Szczepaniak (szcze006)  
+**Report date (corrected snapshot):** November 30, 2026  
+**Sprint dates (Jira, America/Chicago):** September 29 – October 6, 2026
 
-Repository URL: https://github.com/szcze006/TrainFuel
+## Pull requests merged during the sprint
 
-## Sprint 2 Overview
+| PR | Author | Reviewers / review status | Merge date (Chicago time) | Base | PR commits |
+|---|---|---|---|---|---:|
+| [#1 — Add sport-specific hydration recommendations](https://github.com/szcze006/TrainFuel/pull/1) | szcze006 | micze001 — Approved | October 5, 2026, 9:32 PM CDT | main | 1 |
+| [#2 — Add Sprint 2 GitHub report](https://github.com/szcze006/TrainFuel/pull/2) | szcze006 | micze001 — Approved | October 5, 2026, 9:38 PM CDT | main | 1 |
+| [#5 — Add Sprint 2 Jira report](https://github.com/szcze006/TrainFuel/pull/5) | szcze006 | No formal review recorded | October 6, 2026, 6:28 PM CDT | main | 12 |
 
-During Sprint 2, I focused on developing the core functionality and user interface of the TrainFUEL application. My contributions included Firebase authentication, the main Home dashboard, nutrition tracking, user profile and fitness information, and personalized sport-specific hydration recommendations.
+Reviewer information comes from GitHub's review submissions. A merged PR without a recorded review is not an approved review.
 
-The goal of these features was to create a functional foundation for TrainFUEL that allows users to sign in, track nutrition information, view fitness-related data, and receive recommendations based on their goals and selected sport.
+## Individual contribution
 
-## Features Implemented
+Implemented initial SwiftUI app, Firebase authentication, personalized nutrition and sport-specific hydration recommendations. Sprint 2 reporting and demo files were also submitted. Partner's database connectivity and workout changes are not counted as individual contributions.
 
-### Home Dashboard
+## Commit activity
 
-- Developed the main TrainFUEL Home screen.
-- Added daily calorie and protein summaries.
-- Added meal count tracking.
-- Added fitness and training information to the dashboard.
-- Connected nutrition information to the Home screen so users can quickly view their daily progress.
-- Added personalized nutrition and hydration recommendations.
+| Metric | Value |
+|---|---|
+| Verified feature commits listed below | 2 |
+| Verified documentation/demo commits listed below | 3 |
+| First listed commit date | Oct 5, 2026 |
+| Last listed commit date | Oct 6, 2026 |
+| Count scope | Listed unique commits; excludes merge commits and partner commits. Not represented as an exhaustive repository-wide author count. |
 
-### Firebase Authentication
+| Commit | Description | Date (Chicago time, 2026) |
+|---|---|---|
+| [344f9cf](https://github.com/szcze006/TrainFuel/commit/344f9cfaf26f7f3130d28c25ca7ed900b47e0f10) | Add TrainFUEL app with Firebase authentication and personalized nutrition features | Oct 5 |
+| [8b69c09](https://github.com/szcze006/TrainFuel/commit/8b69c09127053a353bac8db27a4b160fa4bf6006) | Add sport-specific hydration recommendations | Oct 5 |
+| [bc68faa](https://github.com/szcze006/TrainFuel/commit/bc68faa8d1f8e8ee27756ff70aa569ec7054e6a8) | Add Sprint 2 GitHub report | Oct 5 |
+| [8a77cf2](https://github.com/szcze006/TrainFuel/commit/8a77cf2a40b35c482479e14a0cca31b61a2bf0f5) | Add Sprint 2 demo video | Oct 6 |
+| [9cf230b](https://github.com/szcze006/TrainFuel/commit/9cf230b3554e801fa9337a17bb4db62ca3c6c673) | Add Sprint 2 Jira report | Oct 6 |
 
-- Integrated Firebase Authentication into TrainFUEL.
-- Added user account creation functionality.
-- Added login functionality for existing users.
-- Added authentication state handling for signed-in users.
-- Added logout functionality.
+PR #5 contains partner work and merge commits; its 12-commit total is not an individual count.
 
-### Nutrition Tracking
+## Git workflow and evidence
 
-- Added functionality for users to log meals.
-- Added calorie and macronutrient tracking.
-- Added tracking for protein, carbohydrates, and fat.
-- Added daily nutrition totals.
-- Added support for removing logged meals.
-- Integrated nutrition information with the Home dashboard.
+- Feature branch casper-sprint-2; PR #1 to main, and documentation PRs #2 and #5.
+- [Repository](https://github.com/szcze006/TrainFuel)
+- [Pull requests](https://github.com/szcze006/TrainFuel/pulls)
+- [Jira sprint issues](https://rangers-team-ik0pzjj8.atlassian.net/issues/?jql=project%20%3D%20TFUEL%20AND%20sprint%20%3D%203)
 
-### Profile and Fitness Features
+## Final verification checklist
 
-- Developed the user Profile interface.
-- Added user information and fitness goal display.
-- Added calorie and protein target information.
-- Added fitness progress information.
-- Added training-focused information to support the user's fitness goals.
+- [x] Report and official sprint dates recorded
+- [x] Actual PR number, author and links recorded
+- [x] Review submission records checked
+- [x] Commit dates and evidence links recorded
+- [x] Feature PR merged and actual merge date recorded
+- [x] Formal peer approval recorded (PR #1)
+- [ ] Full independent regression/device testing evidence available
 
-### Hydration Recommendations
-
-- Implemented personalized hydration recommendations.
-- Hydration recommendations change based on the user's selected sport.
-- Integrated hydration recommendations into the Home screen alongside nutrition recommendations.
-
-## Pull Requests Merged During Sprint 2
-
-### PR #1 - Add Sport-Specific Hydration Recommendations
-
-- **PR Title:** Add sport-specific hydration recommendations
-- **PR Link:** https://github.com/szcze006/TrainFuel/pull/1
-- **Author:** szcze006 (Casper Szczepaniak)
-- **Reviewer:** micze001
-- **Review Status:** Approved
-- **Merge Date:** October 5, 2026
-- **Commits in PR:** 1
-
-### PR #1 Contribution
-
-This pull request introduced personalized hydration recommendations to TrainFUEL. The application determines the recommendation based on the sport selected by the user. I also integrated the hydration recommendation into the Home screen so users can view it alongside their nutrition information.
-
-The pull request was reviewed by another team member before being approved and merged into the main branch.
-
-## Commit Activity
-
-- **Total development commits authored during Sprint 2:** 2
-- **First commit date:** Sept 23, 2026
-- **Last development commit date:** October 6, 2026
-- **Date range:** Sept 23, 2026 - October 6, 2026
-
-### Commits
-
-1. `344f9cf` - Add TrainFUEL app with Firebase authentication and personalized nutrition features
-2. `8b69c09` - Add sport-specific hydration recommendations
-
-### Commit Contributions
-
-#### `344f9cf` - Core TrainFUEL Application
-
-This commit established major parts of the TrainFUEL application, including Firebase authentication and the core user-facing features. It included work on the Home dashboard, nutrition functionality, profile and fitness information, and personalized nutrition features.
-
-#### `8b69c09` - Sport-Specific Hydration Recommendations
-
-This commit added hydration recommendations based on the user's selected sport and displayed those recommendations on the Home screen.
-
-## Pull Request and Code Review Process
-
-The sport-specific hydration recommendation was submitted through PR #1 rather than being merged directly into the main branch. The pull request was reviewed by `micze001`, approved, and then merged into `main`.
-
-This process allowed another team member to review the implementation before it became part of the main project codebase.
-
-## Sprint 2 Summary
-
-During Sprint 2, I contributed to both the core functionality and user experience of TrainFUEL. My work included authentication, nutrition tracking, Home screen functionality, profile and fitness features, and personalized hydration recommendations.
-
-These features helped establish the main foundation of the application and created a more personalized experience for users based on their nutrition, fitness goals, and selected sport.
+**Status:** Historical report reconciled against available GitHub metadata. Missing formal reviews and test evidence are disclosed, not inferred.
