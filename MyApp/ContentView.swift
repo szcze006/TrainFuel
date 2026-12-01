@@ -155,6 +155,22 @@ final class MealStore: ObservableObject {
             }
     }
     
+    // Update the original document, preserving its ID and date.
+    func updateSprint5Meal(_ meal: FoodEntry, completion: @escaping (Bool) -> Void) {
+        guard let collection = mealsCollection else { completion(false); return }
+        collection.document(meal.id.uuidString).updateData([
+            "name": meal.name, "calories": meal.calories,
+            "protein": meal.protein, "carbs": meal.carbs, "fat": meal.fat
+        ]) { [weak self] error in
+            DispatchQueue.main.async {
+                if error == nil, let self, let index = self.foods.firstIndex(where: { $0.id == meal.id }) {
+                    self.foods[index] = meal
+                }
+                completion(error == nil)
+            }
+        }
+    }
+
     // MARK: - Delete Meal
     
     func deleteMeals(at offsets: IndexSet) {
@@ -3016,6 +3032,7 @@ struct NutritionView: View {
     @ObservedObject var profileStore: ProfileStore
 
     @State private var showAddMeal = false
+    @State private var showMealTools = false
     private var macroCalories: (protein: Int, carbs: Int, fat: Int) {
         (mealStore.totalProtein(on: Date()) * 4,
          mealStore.totalCarbs(on: Date()) * 4,
@@ -3093,6 +3110,17 @@ struct NutritionView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
 
+                    Sprint5NutritionAnalytics(mealStore: mealStore, profileStore: profileStore)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+
+                    Button {
+                        showMealTools = true
+                    } label: {
+                        Label("Meal Tools & History", systemImage: "fork.knife")
+                            .font(.headline)
+                            .foregroundStyle(Color.trainBlue)
+                    }
                     if todayMeals.isEmpty {
 
                         VStack(spacing: 12) {
@@ -3184,6 +3212,9 @@ struct NutritionView: View {
             }
             .background(Color.trainBackground)
             .navigationTitle("Nutrition")
+            .sheet(isPresented: $showMealTools) {
+                Sprint5MealTools(mealStore: mealStore, profileStore: profileStore)
+            }
             .sheet(isPresented: $showAddMeal) {
                 AddMealView(mealStore: mealStore)
             }
@@ -4667,4 +4698,282 @@ struct WorkoutFormView: View {
 
 #Preview {
     ContentView()
+}
+
+
+// MARK: - SPRINT 5 NUTRITION ANALYTICS
+struct Sprint5NutritionAnalytics: View {
+    @ObservedObject var mealStore: MealStore
+    @ObservedObject var profileStore: ProfileStore
+    @State private var proteinMode = false
+
+    private var days: [Date] {
+        let calendar = Calendar.current
+        return (0...6).reversed().compactMap {
+            calendar.date(byAdding: .day, value: -$0, to: calendar.startOfDay(for: Date()))
+        }
+    }
+    private func amount(_ day: Date) -> Int {
+        max(0, proteinMode ? mealStore.totalProtein(on: day) : mealStore.totalCalories(on: day))
+    }
+    private var goal: Int {
+        max(1, proteinMode ? profileStore.profile.proteinGoal : profileStore.profile.calorieGoal)
+    }
+    private var loggedDays: [Date] { days.filter { !mealStore.meals(on: $0).isEmpty } }
+    private var average: Int {
+        loggedDays.isEmpty ? 0 : loggedDays.reduce(0) { $0 + amount($1) } / loggedDays.count
+    }
+    private var scale: Double { Double(max(goal, days.map { amount($0) }.max() ?? 0)) }
+    private var unit: String { proteinMode ? "g" : "kcal" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Weekly Nutrition", systemImage: "chart.bar.xaxis").font(.headline)
+            Text("Last seven days, including today").font(.caption).foregroundStyle(.secondary)
+            Picker("Nutrient", selection: $proteinMode) {
+                Text("Calories").tag(false)
+                Text("Protein").tag(true)
+            }.pickerStyle(.segmented)
+            HStack {
+                StatBox(title: "Logged-day avg", value: "\(average) \(unit)")
+                StatBox(title: "Days logged", value: "\(loggedDays.count)/7")
+                StatBox(title: "Target reached", value: "\(loggedDays.filter { amount($0) >= goal }.count)/7")
+            }
+            GeometryReader { geometry in
+                ZStack(alignment: .bottom) {
+                    HStack(alignment: .bottom, spacing: 5) {
+                        ForEach(days, id: \.self) { day in
+                            VStack(spacing: 3) {
+                                Text("\(amount(day))").font(.system(size: 9)).lineLimit(1).minimumScaleFactor(0.6)
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(Color.trainBlue.opacity(mealStore.meals(on: day).isEmpty ? 0.15 : 0.85))
+                                    .frame(height: max(2, (geometry.size.height - 20) * CGFloat(Double(amount(day)) / scale)))
+                            }.frame(maxWidth: .infinity)
+                            .accessibilityLabel(day.formatted(date: .abbreviated, time: .omitted))
+                            .accessibilityValue("\(amount(day)) \(unit)")
+                        }
+                    }
+                    Path { path in
+                        let y = geometry.size.height - (geometry.size.height - 20) * CGFloat(Double(goal) / scale)
+                        path.move(to: CGPoint(x: 0, y: y))
+                        path.addLine(to: CGPoint(x: geometry.size.width, y: y))
+                    }.stroke(Color.secondary, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    .allowsHitTesting(false)
+                }
+            }.frame(height: 135)
+            HStack(spacing: 5) {
+                ForEach(days, id: \.self) { day in
+                    Text(day.formatted(.dateTime.weekday(.abbreviated)))
+                        .font(.caption2).frame(maxWidth: .infinity)
+                }
+            }
+            Text("Dashed line: current target of \(goal) \(unit). Unlogged days are not included in the average.")
+                .font(.caption2).foregroundStyle(.secondary)
+        }.padding().background(Color.white, in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+
+// MARK: - SPRINT 5 MEAL TOOLS
+
+struct Sprint5MealTools: View {
+    @ObservedObject var mealStore: MealStore
+    @ObservedObject var profileStore: ProfileStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var favorites: [FoodEntry] = []
+    @State private var query = ""
+    @State private var todayOnly = false
+    @State private var editing: FoodEntry?
+    @State private var feedback = ""
+    private var storageKey: String? {
+        Auth.auth().currentUser.map { "trainfuel.sprint5.favorites." + $0.uid }
+    }
+    private var history: [FoodEntry] {
+        mealStore.foods.filter { food in
+            food.date >= (Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? .distantPast)
+            && (!todayOnly || Calendar.current.isDateInToday(food.date))
+            && (query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || food.name.localizedCaseInsensitiveContains(query.trimmingCharacters(in: .whitespacesAndNewlines)))
+        }.sorted { $0.date > $1.date }
+    }
+    private var remainingCalories: Int {
+        max(0, profileStore.profile.calorieGoal - mealStore.totalCalories(on: Date()))
+    }
+    private var remainingProtein: Int {
+        max(0, profileStore.profile.proteinGoal - mealStore.totalProtein(on: Date()))
+    }
+    private var remainingCarbs: Int {
+        max(0, profileStore.profile.carbsGoal - mealStore.totalCarbs(on: Date()))
+    }
+    private var remainingFat: Int {
+        max(0, profileStore.profile.fatGoal - mealStore.totalFat(on: Date()))
+    }
+    private var suggestions: [FoodEntry] {
+        let options = [
+            FoodEntry(name: "Greek yogurt and berries", calories: 200, protein: 20, carbs: 25, fat: 2),
+            FoodEntry(name: "Chicken and rice bowl", calories: 480, protein: 42, carbs: 55, fat: 10),
+            FoodEntry(name: "Eggs and whole grain toast", calories: 350, protein: 20, carbs: 30, fat: 16),
+            FoodEntry(name: "Salmon and potatoes", calories: 520, protein: 38, carbs: 42, fat: 22),
+            FoodEntry(name: "Banana", calories: 105, protein: 1, carbs: 27, fat: 0),
+            FoodEntry(name: "Cottage cheese", calories: 120, protein: 15, carbs: 6, fat: 4)
+        ]
+        return Array(options.filter { $0.calories <= remainingCalories }.sorted { score($0) > score($1) }.prefix(3))
+    }
+    private func score(_ food: FoodEntry) -> Double {
+        let protein = Double(min(food.protein, remainingProtein)) / Double(max(1, remainingProtein))
+        let carbs = Double(min(food.carbs, remainingCarbs)) / Double(max(1, remainingCarbs))
+        let fat = Double(min(food.fat, remainingFat)) / Double(max(1, remainingFat))
+        return protein * 2 + carbs + fat
+    }
+    private func saveFavorites() {
+        guard let key = storageKey, let data = try? JSONEncoder().encode(favorites) else { return }
+        UserDefaults.standard.set(data, forKey: key)
+    }
+    private func favorite(_ food: FoodEntry) {
+        guard storageKey != nil else { return }
+        if !favorites.contains(where: { $0.name == food.name && $0.calories == food.calories && $0.protein == food.protein && $0.carbs == food.carbs && $0.fat == food.fat }) {
+            favorites.append(food)
+            saveFavorites()
+        }
+        feedback = "Saved \(food.name)"
+    }
+    private func log(_ food: FoodEntry) {
+        guard Auth.auth().currentUser != nil else { feedback = "Sign in to log meals."; return }
+        mealStore.addMeal(FoodEntry(name: food.name, calories: food.calories, protein: food.protein, carbs: food.carbs, fat: food.fat))
+        feedback = "Added \(food.name) to today"
+    }
+    private func mealLabel(_ food: FoodEntry) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(food.name).font(.subheadline.bold())
+            Text("\(food.calories) kcal · P \(food.protein)g · C \(food.carbs)g · F \(food.fat)g")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+    var body: some View {
+        NavigationStack {
+            List {
+                if !feedback.isEmpty {
+                    Text(feedback).font(.caption).foregroundStyle(Color.trainBlue)
+                }
+                Section("Favorite Meals") {
+                    if favorites.isEmpty {
+                        Text("Save a meal from your history using the star button.").foregroundStyle(.secondary)
+                    }
+                    ForEach(favorites) { food in
+                        HStack {
+                            mealLabel(food)
+                            Spacer()
+                            Button { log(food) } label: {
+                                Image(systemName: "plus.circle.fill").font(.title2)
+                            }.buttonStyle(.borderless).accessibilityLabel("Log \(food.name) again")
+                        }
+                    }.onDelete { offsets in
+                        favorites.remove(atOffsets: offsets)
+                        saveFavorites()
+                    }
+                    Text("Favorites are saved on this device for your account.").font(.caption).foregroundStyle(.secondary)
+                }
+                Section("Smart Meal Suggestions") {
+                    Text("\(remainingCalories) kcal · \(remainingProtein)g protein · \(remainingCarbs)g carbs · \(remainingFat)g fat remaining")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if suggestions.isEmpty {
+                        Text("No sample meals fit your remaining calorie target.").foregroundStyle(.secondary)
+                    }
+                    ForEach(suggestions, id: \.name) { food in
+                        HStack {
+                            mealLabel(food)
+                            Spacer()
+                            Button { log(food) } label: {
+                                Image(systemName: "plus.circle")
+                            }.buttonStyle(.borderless).accessibilityLabel("Log suggested \(food.name)")
+                        }
+                    }
+                    Text("Rule-based suggestions with estimated portions and macros; adjust entries as needed.").font(.caption).foregroundStyle(.secondary)
+                }
+                Section("Meal History") {
+                    TextField("Search meals by name", text: $query)
+                    Toggle("Today only", isOn: $todayOnly)
+                    if history.isEmpty {
+                        Text("No matching meals in the last 30 days.").foregroundStyle(.secondary)
+                    }
+                    ForEach(history) { food in
+                        HStack {
+                            VStack(alignment: .leading) {
+                                mealLabel(food)
+                                Text(food.date.formatted(date: .abbreviated, time: .omitted)).font(.caption2).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Button { favorite(food) } label: {
+                                Image(systemName: "star").foregroundStyle(Color.trainBlue)
+                            }.buttonStyle(.borderless).accessibilityLabel("Favorite \(food.name)")
+                            Button { editing = food } label: {
+                                Image(systemName: "pencil").foregroundStyle(Color.trainBlue)
+                            }.buttonStyle(.borderless).accessibilityLabel("Edit \(food.name)")
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Meal Tools")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+            .sheet(item: $editing) { food in
+                Sprint5EditMeal(mealStore: mealStore, food: food)
+            }
+            .onAppear {
+                if let key = storageKey, let data = UserDefaults.standard.data(forKey: key),
+                   let saved = try? JSONDecoder().decode([FoodEntry].self, from: data) {
+                    favorites = saved
+                } else { favorites = [] }
+            }
+        }
+    }
+}
+
+struct Sprint5EditMeal: View {
+    @ObservedObject var mealStore: MealStore
+    let food: FoodEntry
+    @Environment(\.dismiss) private var dismiss
+    @State private var name: String
+    @State private var calories: String
+    @State private var protein: String
+    @State private var carbs: String
+    @State private var fat: String
+    @State private var saving = false
+    @State private var failed = false
+
+    init(mealStore: MealStore, food: FoodEntry) {
+        self.mealStore = mealStore
+        self.food = food
+        _name = State(initialValue: food.name)
+        _calories = State(initialValue: String(food.calories))
+        _protein = State(initialValue: String(food.protein))
+        _carbs = State(initialValue: String(food.carbs))
+        _fat = State(initialValue: String(food.fat))
+    }
+    private var valid: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        [calories, protein, carbs, fat].allSatisfy { (Int($0) ?? -1) >= 0 }
+    }
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Meal name", text: $name)
+                TextField("Calories", text: $calories).keyboardType(.numberPad)
+                TextField("Protein (g)", text: $protein).keyboardType(.numberPad)
+                TextField("Carbs (g)", text: $carbs).keyboardType(.numberPad)
+                TextField("Fat (g)", text: $fat).keyboardType(.numberPad)
+                if failed { Text("Could not save. Check your connection and try again.").foregroundStyle(.red) }
+                Button(saving ? "Saving…" : "Save Changes") {
+                    guard let c = Int(calories), let p = Int(protein), let cb = Int(carbs), let f = Int(fat), valid else { return }
+                    saving = true
+                    failed = false
+                    let updated = FoodEntry(id: food.id, name: name.trimmingCharacters(in: .whitespacesAndNewlines), calories: c, protein: p, carbs: cb, fat: f, date: food.date)
+                    mealStore.updateSprint5Meal(updated) { success in
+                        saving = false
+                        if success { dismiss() } else { failed = true }
+                    }
+                }.disabled(!valid || saving)
+            }
+            .navigationTitle("Edit Meal")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(saving) } }
+        }
+    }
 }
