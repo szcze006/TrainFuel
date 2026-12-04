@@ -45,7 +45,7 @@ PR #38 adds 309 lines to MyApp/ContentView.swift. Source integration is verified
 
 ## Workflow and evidence
 
-Feature branch feature/sprint-5 → dev; documentation branch docs/correct-sprint-reports → main. Both PRs received recorded peer approval before merging. The feature is merged into dev, not claimed released on main. GitHub Actions runs for the inspected feature head and merge commit were not found; Xcode build, simulator acceptance testing and regression evidence are not independently verified. Jira retains In Review for the six nutrition issues until acceptance is confirmed.
+Feature branch feature/sprint-5 → dev; documentation branch docs/correct-sprint-reports → main. Both PRs received recorded peer approval before merging. The feature is merged into dev, not claimed released on main. GitHub Actions runs for the inspected feature head and merge commit were not found; Xcode build, simulator acceptance testing and regression evidence are not independently verified. Jira records all six nutrition issues as Done following the December 4 status transitions at approximately 11:51 AM CST, after the scheduled sprint end. These status changes reflect the contributor's decision based on the peer-approved, merged implementation, not independent confirmation of simulator testing.
 
 - [PR #38 review and merge](https://github.com/szcze006/TrainFuel/pull/38)
 - [PR #39 review and merge](https://github.com/szcze006/TrainFuel/pull/39)
@@ -62,4 +62,4 @@ Feature branch feature/sprint-5 → dev; documentation branch docs/correct-sprin
 - [x] Jira and GitHub status reconciled; evidence links included.
 - [ ] Independent simulator/build/regression evidence available — pending verification.
 
-**Status:** Code merged to dev and peer-approved; acceptance testing not independently verified. Report updated on December 4 to replace the November 30 snapshot.
+**Status:** Code merged to dev and peer-approved; all six Jira issues now Done. Acceptance testing not independently verified. Report updated on December 4 after the Jira transitions.
