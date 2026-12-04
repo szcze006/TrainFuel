@@ -20,11 +20,11 @@ No sprint goal was entered in the Jira goal field for Sprint 5.
 | Metric | Count |
 |---|---:|
 | Issues committed at sprint start | 7 |
-| Issues completed | 7 |
-| Issues not completed | 6 |
+| Issues completed | 13 |
+| Issues not completed | 0 |
 | Issues added mid-sprint | 6 |
 
-Sprint 5 was started in Jira on November 30, 2026 at 1:21 AM (Central time). The 7 fitness issues (TFUEL-65 to TFUEL-71) were added to the sprint before it started, so they count as committed. The 6 nutrition issues (TFUEL-72 to TFUEL-77) were created and added on November 30 at 6:06 PM, after the sprint had started.
+Sprint 5 was started in Jira on November 30, 2026 at 1:21 AM (Central time). The 7 fitness issues (TFUEL-65 to TFUEL-71) were added to the sprint before it started, so they count as committed. The 6 nutrition issues (TFUEL-72 to TFUEL-77) were created and added on November 30 at 6:06 PM, after the sprint had started. They were moved to Done on December 4 at about 11:51 AM, after the scheduled sprint end (December 4, 12:00 AM) but while the sprint was still open in Jira.
 
 ---
 
@@ -33,7 +33,7 @@ Sprint 5 was started in Jira on November 30, 2026 at 1:21 AM (Central time). The
 | Type | To Do | In Progress | In Review | Done |
 |---|---:|---:|---:|---:|
 | Story | 0 | 0 | 0 | 0 |
-| Task | 0 | 0 | 6 | 7 |
+| Task | 0 | 0 | 0 | 13 |
 | Bug | 0 | 0 | 0 | 0 |
 
 All 13 Sprint 5 issues were Tasks. Each fitness task has a user story, acceptance criteria and test steps in its description.
@@ -51,12 +51,12 @@ All 13 Sprint 5 issues were Tasks. Each fitness task has a user story, acceptanc
 | TFUEL-69 | Log exercises, sets, reps and weight | Kacper Miczek | 3 | Done |
 | TFUEL-70 | Fill in exercises when logging a planned workout | Kacper Miczek | 3 | Done |
 | TFUEL-71 | Add goal-based plans for other sports | Kacper Miczek | 3 | Done |
-| TFUEL-72 | Add weekly nutrition analytics | Casper Szczepaniak | 3 | In Review |
-| TFUEL-73 | Track nutrition consistency and average intake | Casper Szczepaniak | 3 | In Review |
-| TFUEL-74 | Add favorite meals and quick meal logging | Casper Szczepaniak | 2 | In Review |
-| TFUEL-75 | Add smart meal suggestions based on remaining macros | Casper Szczepaniak | 3 | In Review |
-| TFUEL-76 | Enable editing of previously logged meals | Casper Szczepaniak | 3 | In Review |
-| TFUEL-77 | Add searchable meal history and date filtering | Casper Szczepaniak | 2 | In Review |
+| TFUEL-72 | Add weekly nutrition analytics | Casper Szczepaniak | 3 | Done |
+| TFUEL-73 | Track nutrition consistency and average intake | Casper Szczepaniak | 3 | Done |
+| TFUEL-74 | Add favorite meals and quick meal logging | Casper Szczepaniak | 2 | Done |
+| TFUEL-75 | Add smart meal suggestions based on remaining macros | Casper Szczepaniak | 3 | Done |
+| TFUEL-76 | Enable editing of previously logged meals | Casper Szczepaniak | 3 | Done |
+| TFUEL-77 | Add searchable meal history and date filtering | Casper Szczepaniak | 2 | Done |
 
 ---
 
@@ -113,7 +113,8 @@ All 13 Sprint 5 issues were Tasks. Each fitness task has a user story, acceptanc
 
 ### TFUEL-72 to TFUEL-77 - Nutrition analytics and meal management
 - Weekly nutrition analytics, consistency and average intake, favorite meals, meal suggestions, meal editing and searchable meal history.
-- Implemented by Casper Szczepaniak and merged into `dev` on December 1, 2026; the Jira issues are still In Review.
+- Implemented by Casper Szczepaniak, reviewed and approved by Kacper Miczek, and merged into `dev` on December 1, 2026.
+- Moved to Done in Jira on December 4, 2026 at about 11:51 AM, based on the reviewed and merged code.
 - **PR:** [#38](https://github.com/szcze006/TrainFuel/pull/38)
 
 ---
@@ -122,7 +123,7 @@ All 13 Sprint 5 issues were Tasks. Each fitness task has a user story, acceptanc
 
 | Student | Issues Assigned | Issues Completed |
 |---|---:|---:|
-| Casper Szczepaniak | 6 | 0 |
+| Casper Szczepaniak | 6 | 6 |
 | Kacper Miczek | 7 | 7 |
 
 ### Kacper Miczek's Assigned Issues
@@ -146,14 +147,14 @@ Kacper completed all 7 assigned Sprint 5 issues (19 story points).
 | Total story points committed at sprint start | 19 |
 | Story points added during sprint | 16 |
 | Final sprint story points | 35 |
-| Total story points completed | 19 |
-| Completion % | 54% |
+| Total story points completed | 35 |
+| Completion % | 100% |
 
-19 story points were committed at sprint start (Kacper Miczek's 7 issues). 16 story points were added during the sprint (Casper Szczepaniak's 6 issues). All 19 committed points were completed; the 16 added points are still In Review.
+19 story points were committed at sprint start (Kacper Miczek's 7 issues). 16 story points were added during the sprint (Casper Szczepaniak's 6 issues). All 19 committed points were completed. The 16 added points were moved to Done on December 4, after the scheduled sprint end.
 
 **Completion Percentage:**
 
-19 completed story points / 35 final story points × 100 = **54%**
+35 completed story points / 35 final story points × 100 = **100%**
 
 ---
 
@@ -163,7 +164,9 @@ Kacper completed all 7 assigned Sprint 5 issues (19 story points).
 - ☑ Issues closed only after acceptance criteria were met
 - ☐ Sprint completed/closed in Jira
 
-All 7 completed issues went through In Progress and In Review before Done. TFUEL-65, TFUEL-66 and TFUEL-70 were briefly moved straight to In Review by mistake and then moved back to the correct state. Each completed issue lists its acceptance criteria and test steps in Jira, and was tested manually in the iOS Simulator before being moved to Done. Sprint 5 had not been closed in Jira at the time of this report.
+Kacper's 7 fitness issues went through In Progress and In Review before Done. TFUEL-65, TFUEL-66 and TFUEL-70 were briefly moved straight to In Review by mistake and then moved back to the correct state. Each fitness issue lists its acceptance criteria and test steps in Jira, and was tested manually in the iOS Simulator before being moved to Done.
+
+Casper's 6 nutrition issues were moved to Done on December 4 based on the peer-reviewed and merged code. As noted in Casper's own Sprint 5 Jira report, their acceptance criteria have not yet been independently tested in the simulator, so the acceptance criteria checkbox above applies to the 7 fitness issues. Sprint 5 had not been closed in Jira at the time of this report.
 
 ---
 
@@ -172,7 +175,7 @@ All 7 completed issues went through In Progress and In Review before Done. TFUEL
 ### Major Blockers
 
 - **Testing limits:** All fitness features were tested in the iOS Simulator. The VoiceOver check for the streak chart (TFUEL-67) and the smaller-iPhone check for the Fitness and Profile layout (TFUEL-68) were not done.
-- **Review:** The 6 nutrition issues are coded and merged into `dev` but are still waiting in In Review.
+- **Late status updates:** The 6 nutrition issues were merged into `dev` on December 1 but stayed in In Review until December 4 at about 11:51 AM, after the scheduled sprint end.
 - **Short sprint:** Sprint 5 ran for about 4 days, so most of the work was planned and finished in a short time.
 
 ### Scope Changes
@@ -183,7 +186,7 @@ All 7 completed issues went through In Progress and In Review before Done. TFUEL
 ### Work Spilled Over
 
 - No committed issues spilled over. All 7 issues that were in the sprint at its start were completed.
-- The 6 nutrition issues (TFUEL-72 to TFUEL-77) will carry over if the sprint is closed before they are moved to Done.
+- The 6 nutrition issues (TFUEL-72 to TFUEL-77) were moved to Done on December 4, so no issues are left open in the sprint.
 
 ---
 
