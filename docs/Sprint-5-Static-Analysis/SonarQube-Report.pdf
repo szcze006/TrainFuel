@@ -1,0 +1,98 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 5055 >>
+stream
+0.10 0.19 0.28 rg 0 700 612 92 re f
+0.73 0.87 0.91 rg BT /F2 11 Tf 1 0 0 1 42 756 Tm (TRAINFUEL  /  SPRINT 5) Tj ET
+1 1 1 rg BT /F2 24 Tf 1 0 0 1 42 726 Tm (SonarQube static analysis) Tj ET
+0.15 0.19 0.24 rg BT /F2 10 Tf 1 0 0 1 42 680 Tm (Casper Szczepaniak  |  Report: December 4, 2026) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 42 663 Tm (Dashboard analysis: Dec 4, 2026, 11:19 AM \(as displayed\)) Tj ET
+0.98 0.92 0.89 rg 42 605 528 41 re f
+0.62 0.22 0.17 rg BT /F2 13 Tf 1 0 0 1 54 628 Tm (QUALITY GATE: FAILED) Tj ET
+0.15 0.19 0.24 rg BT /F1 9 Tf 1 0 0 1 54 613 Tm (One failed condition; exact condition not visible. One analysis warning.) Tj ET
+0.15 0.19 0.24 rg BT /F2 13 Tf 1 0 0 1 42 585 Tm (Overall code metrics and trend) Tj ET
+0.88 0.92 0.95 rg 42 557 528 21 re f
+0.15 0.19 0.24 rg BT /F2 10 Tf 1 0 0 1 52 564 Tm (Metric) Tj ET
+0.15 0.19 0.24 rg BT /F2 10 Tf 1 0 0 1 325 564 Tm (Sprint 4) Tj ET
+0.15 0.19 0.24 rg BT /F2 10 Tf 1 0 0 1 447 564 Tm (Sprint 5) Tj ET
+0.95 0.96 0.97 rg 42 533 528 20 re f
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 52 539 Tm (Security issues) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 325 539 Tm (3) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 447 539 Tm (5 \(C\)) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 52 519 Tm (Reliability issues) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 325 519 Tm (0) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 447 519 Tm (0 \(A\)) Tj ET
+0.95 0.96 0.97 rg 42 493 528 20 re f
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 52 499 Tm (Maintainability issues) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 325 499 Tm (0) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 447 499 Tm (0 \(A\)) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 52 479 Tm (Security hotspots) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 325 479 Tm (0) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 447 479 Tm (Count not shown) Tj ET
+0.95 0.96 0.97 rg 42 453 528 20 re f
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 52 459 Tm (Hotspots reviewed) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 325 459 Tm (Not recorded) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 447 459 Tm (100%) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 52 439 Tm (Duplication) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 325 439 Tm (0.0%) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 447 439 Tm (0.0%) Tj ET
+0.95 0.96 0.97 rg 42 413 528 20 re f
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 52 419 Tm (Coverage) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 325 419 Tm (Not configured) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 447 419 Tm (No data) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 52 399 Tm (Quality Gate) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 325 399 Tm (Not computed) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 447 399 Tm (Failed) Tj ET
+0.15 0.19 0.24 rg BT /F2 12 Tf 1 0 0 1 42 366 Tm (Security severity: 5 open or confirmed issues) Tj ET
+0.79 0.26 0.23 rg 42 343 105.6 13 re f
+0.91 0.56 0.28 rg 147.6 343 422.4 13 re f
+0.15 0.19 0.24 rg BT /F2 10 Tf 1 0 0 1 42 329 Tm (High: 1 \(20%\)) Tj ET
+0.15 0.19 0.24 rg BT /F2 10 Tf 1 0 0 1 420 329 Tm (Medium: 4 \(80%\)) Tj ET
+0.15 0.19 0.24 rg BT /F2 12 Tf 1 0 0 1 42 304 Tm (Scope and evidence) Tj ET
+0.15 0.19 0.24 rg BT /F1 9.5 Tf 1 0 0 1 42 287 Tm (Tool: SonarQube Cloud; cloud-hosted dashboard. Project: TrainFuel.) Tj ET
+0.15 0.19 0.24 rg BT /F1 9.5 Tf 1 0 0 1 42 273 Tm (Languages shown: Swift, Python, and others; about 3.4k lines of code.) Tj ET
+0.15 0.19 0.24 rg BT /F1 9.5 Tf 1 0 0 1 42 259 Tm (Analyzed branch, commit, exact exclusions, edition and quality profile not visible.) Tj ET
+0.15 0.19 0.24 rg BT /F1 9.5 Tf 1 0 0 1 42 245 Tm (Sprint 5 feature PR #38 merged to dev; coverage of that commit is unverified.) Tj ET
+0.15 0.19 0.24 rg BT /F1 9.5 Tf 1 0 0 1 42 231 Tm (Sources: three dashboard screenshots supplied Dec 4; Sprint 4 report generator.) Tj ET
+0.15 0.19 0.24 rg BT /F1 9.5 Tf 1 0 0 1 42 217 Tm (This PDF summarizes actual dashboard evidence; it is not a native export.) Tj ET
+0.15 0.19 0.24 rg BT /F1 9.5 Tf 1 0 0 1 42 203 Tm (Analysis was recorded after the scheduled sprint end \(midnight CST\); Jira was active.) Tj ET
+0.15 0.19 0.24 rg BT /F2 12 Tf 1 0 0 1 42 175 Tm (Reflection and next steps) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 42 158 Tm (Security issues increased by two since Sprint 4. Investigate the high-severity) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 42 144 Tm (issue first, then the four medium issues and the failed gate condition. Rerun) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 42 130 Tm (analysis on the verified Sprint 5 branch and add test coverage evidence.) Tj ET
+0.15 0.19 0.24 rg BT /F1 10 Tf 1 0 0 1 42 116 Tm (No automated Trivy results or runtime testing are claimed in this report.) Tj ET
+0.15 0.19 0.24 rg BT /F2 9 Tf 1 0 0 1 42 65 Tm (Evidence status: dashboard results verified; exact source revision not verified.) Tj ET
+0.78 0.82 0.86 rg 42 49 528 1 re f
+0.15 0.19 0.24 rg BT /F1 8 Tf 1 0 0 1 42 34 Tm (TrainFuel  |  Sprint 5  |  SonarQube Cloud) Tj ET
+0.15 0.19 0.24 rg BT /F1 8 Tf 1 0 0 1 550 34 Tm (1) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+5502
+%%EOF
